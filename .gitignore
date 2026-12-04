@@ -7,11 +7,13 @@
 *.war
 *.class
 
-# ===== 运行时日志 =====
+# ===== 运行时日志与缓存 =====
 *.log
 logs/
 /tmp/
 nohup.out
+__pycache__/
+*.pyc
 
 # ===== IDE / 编辑器 =====
 .idea/
@@ -22,6 +24,8 @@ nohup.out
 .DS_Store
 
 # ===== 本地私有配置（含密码，禁止入库）=====
+# 注意：.env.example 是端口模板，要入库；.env 是用户本地实际配置，忽略
+.env
 **/.env.local
 **/.env.*.local
 **/application-local.yml

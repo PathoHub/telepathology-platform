@@ -1,0 +1,534 @@
+段落数=153 表格数=42
+
+========== 段落 ==========
+[P0][Title] 远程病理会诊平台 · 数据库设计说明
+[P1][Normal] 表结构与字段级设计 · 41 张表 · 8 个域
+[P2][Normal] 文档版本：V1.0
+[P3][Normal] 编制日期：2026 年 12 月 4 日
+[P4][Normal] 依据：详细功能设计文档 V2.0、角色与数据库表设计分析、2026-12-04 新增派单需求
+[P5][Heading 1] 一、设计约定
+[P6][Normal] 1. 主键策略：业务主键（病理号、申请编号、报告编号）+ 代理主键（bigint 自增 / UUID）；跨机构以「机构编码 + 病理号」联合定位。
+[P7][Normal] 2. 字段类型：bigint 主键、varchar 字符串、tinyint 枚举、datetime 时间、text 长文本、decimal 精度数值、json 结构化扩展。
+[P8][Normal] 3. 公共字段：除字典表外，各业务表均含 created_at、updated_at、is_deleted（逻辑删除）。
+[P9][Normal] 4. 枚举说明：状态类字段用 varchar 存储可读状态名（如「待受理」），便于审计与展示；需要统计时用字典表映射。
+[P10][Normal] 5. 审计要求：所有关键表的增删改写入 audit_log；数据境内存储；敏感字段按需脱敏。
+[P12][Normal] 图 1 核心业务 ER 关系图（按域聚合）
+[P13][Heading 1] 二、组织与权限域（A，6 张表）
+[P14][Heading 3] sys_institution 机构表
+[P15][Normal] 存储基层医院、上级医院、第三方机构与平台自身。
+[P17][Heading 3] sys_user 用户账号表
+[P18][Normal] 所有登录身份统一在用户表，角色通过 user_role 关联。
+[P20][Heading 3] expert_profile 专家档案表
+[P21][Normal] 专家业务属性，与 sys_user 一对一。
+[P23][Heading 3] sys_role 角色表
+[P24][Normal] 角色定义。
+[P26][Heading 3] sys_permission 权限表
+[P27][Normal] 菜单/按钮/数据权限项。
+[P29][Heading 3] user_role 用户角色关联表
+[P30][Normal] 支持一人多角色。
+[P32][Heading 1] 三、申请与派单域（B，5 张表）
+[P33][Heading 3] consult_application 会诊申请表
+[P34][Normal] 新增需求核心：基层管理员发起，平台受理。
+[P36][Normal] 说明：状态流转：待受理→待派单→待接单；异常分支留痕。
+[P37][Heading 3] dispatch_order 派单表
+[P38][Normal] 手动/自动派单记录。
+[P40][Heading 3] expert_quota 专家每日额度表
+[P41][Normal] 派单硬过滤依据，(expert_id, stat_date) 联合唯一。
+[P43][Normal] 说明：派单事务内原子更新：检查额度→建派单→accepted_count+1→写日志→发通知。
+[P44][Heading 3] dispatch_log 派单日志表
+[P45][Normal] 全流程操作留痕。
+[P47][Heading 3] application_attachment 申请附件表
+[P48][Normal] 申请关联的切片与临床资料。
+[P50][Heading 1] 四、病例与切片域（C，6 张表）
+[P51][Heading 3] case 病例表
+[P52][Normal] 以病理号为主键。
+[P54][Normal] 说明：三个时间戳缺一不可签发，是所有时效指标的分母与起点。
+[P55][Heading 3] specimen 标本表
+[P56][Normal] 三级实体第一级。
+[P58][Heading 3] block 蜡块表
+[P59][Normal] 三级实体第二级。
+[P61][Heading 3] slide 玻片表
+[P62][Normal] 三级实体第三级。
+[P64][Heading 3] wsi 数字切片表
+[P65][Normal] 全切片图像。
+[P67][Heading 3] scan_task 扫描任务表
+[P68][Normal] 设备扫描任务与质控。
+[P70][Heading 1] 五、会诊协同域（D，6 张表）
+[P71][Heading 3] consultation 会诊表
+[P74][Heading 3] consult_participant 参会表
+[P77][Heading 3] room_state 会诊室视图状态表
+[P78][Normal] 服务端唯一权威状态，实现「一人操作、全员跟随」。
+[P80][Normal] 说明：主控权租约：心跳 5 秒，超时 10 秒自动释放；状态按 10~15 帧/秒广播。
+[P81][Heading 3] annotation 标注表
+[P84][Heading 3] measure 测量表
+[P87][Heading 3] consult_message 讨论消息表
+[P90][Heading 1] 六、报告域（E，5 张表）
+[P91][Heading 3] expert_opinion 专家意见表
+[P92][Normal] 每位专家独立一份。
+[P94][Heading 3] report 报告表
+[P95][Normal] 版本化_report，发布后不可覆盖。
+[P97][Normal] 说明：主键为 (report_id, version)，修订时版本号递增，旧版本留档。
+[P98][Heading 3] report_revision 报告修订表
+[P101][Heading 3] report_template 报告模板表
+[P104][Heading 3] digital_signature 电子签名表
+[P107][Heading 1] 七、质控合规域（F，5 张表）
+[P108][Heading 3] qc_metric 质控指标表
+[P109][Normal] PATH-01~13 指标定义。
+[P111][Heading 3] qc_record 质控记录表
+[P114][Heading 3] audit_log 审计日志表
+[P115][Normal] 字段级变更追溯。
+[P117][Heading 3] consent_record 知情同意表
+[P120][Heading 3] data_access_log 数据访问日志表
+[P123][Heading 1] 八、运营支撑域（G，5 张表）
+[P124][Heading 3] notification 通知表
+[P127][Heading 3] if_message_log 接口报文流水表
+[P130][Heading 3] billing_record 计费记录表
+[P133][Heading 3] archive_batch 归档批次表
+[P136][Heading 3] loan_record 玻片借还表
+[P139][Heading 1] 九、基础字典域（H，3 张表）
+[P140][Heading 3] dict_item 通用字典表
+[P143][Heading 3] specialty_dict 擅长科目字典表
+[P144][Normal] 下拉选项来源。
+[P146][Heading 3] stain_dict 染色类型字典表
+[P149][Heading 1] 十、建设优先级
+[P150][Heading 3] phase_table
+[P151][Normal] 分阶段建表建议。
+
+========== 表格 ==========
+
+--- 表 0: 8行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | 机构 ID
+  R2: name | varchar(128) | 否 |  | 机构名称
+  R3: code | varchar(32) | 否 | UK | 机构编码（跨机构定位）
+  R4: type | tinyint | 否 |  | 1 基层医院 2 上级医院 3 第三方 4 平台
+  R5: parent_id | bigint | 是 | FK | 上级机构
+  R6: status | tinyint | 否 |  | 1 启用 0 停用
+  R7: created_at | datetime | 否 |  | 创建时间
+
+--- 表 1: 10行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | 用户 ID
+  R2: account | varchar(64) | 否 | UK | 手机号/工号
+  R3: name | varchar(64) | 否 |  | 姓名
+  R4: institution_id | bigint | 否 | FK | 所属机构
+  R5: role_type | tinyint | 否 |  | 1 管理员 2 基层医生技师 3 专家 4 平台专员 5 平台管理员
+  R6: license_no | varchar(64) | 是 |  | 执业证书号（专家必填）
+  R7: password_hash | varchar(128) | 否 |  | 密码摘要（或验证码登录可空）
+  R8: status | tinyint | 否 |  | 1 启用 0 停用
+  R9: last_login_at | datetime | 是 |  | 最近登录
+
+--- 表 2: 10行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | 档案 ID
+  R2: user_id | bigint | 否 | FK,UK | 关联用户
+  R3: specialty | varchar(64) | 否 |  | 擅长科目（specialty_dict）
+  R4: sub_specialty | varchar(64) | 是 |  | 亚专科
+  R5: title | varchar(32) | 是 |  | 职称
+  R6: qualification_status | tinyint | 否 |  | 资质三项是否齐全，决定是否可接单
+  R7: online_status | tinyint | 否 |  | 1 在线 0 离线
+  R8: daily_limit | int | 否 |  | 每日接单上限 3~5
+  R9: bio | text | 是 |  | 专家简介
+
+--- 表 3: 5行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | 角色 ID
+  R2: code | varchar(32) | 否 | UK | 角色编码
+  R3: name | varchar(64) | 否 |  | 角色名称
+  R4: description | varchar(256) | 是 |  | 描述
+
+--- 表 4: 5行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | 权限 ID
+  R2: code | varchar(64) | 否 | UK | 权限编码
+  R3: type | tinyint | 否 |  | 1 菜单 2 按钮 3 数据
+  R4: name | varchar(64) | 否 |  | 权限名称
+
+--- 表 5: 4行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: user_id | bigint | 否 | PK,FK | 用户 ID
+  R2: role_id | bigint | 否 | PK,FK | 角色 ID
+  R3: institution_scope | varchar(128) | 是 |  | 数据范围（机构编码列表）
+
+--- 表 6: 12行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | 申请编号（A-YYYYMMDD-NNN）
+  R2: institution_id | bigint | 否 | FK | 申请机构
+  R3: applicant_id | bigint | 否 | FK | 申请人（管理员）
+  R4: case_id | bigint | 否 | FK | 关联病例病理号
+  R5: consult_type | tinyint | 否 |  | 1 常规 2 加急 3 冰冻
+  R6: specialty | varchar(64) | 否 |  | 所需擅长科目（下拉选择）
+  R7: dispatch_mode | tinyint | 否 |  | 1 手动 2 自动随机
+  R8: status | varchar(32) | 否 |  | 待受理/待派单/待接单/会诊中/已拒绝/已改派/已取消
+  R9: priority | tinyint | 否 |  | 1 优先 0 普通
+  R10: note | text | 是 |  | 临床诉求与备注
+  R11: created_at | datetime | 否 |  | 提交时间
+
+--- 表 7: 10行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | 派单 ID
+  R2: application_id | bigint | 否 | FK | 关联申请
+  R3: expert_id | bigint | 否 | FK | 指派专家
+  R4: mode | tinyint | 否 |  | 1 手动 2 自动随机
+  R5: operator_id | bigint | 是 |  | 操作人（专员；自动为 NULL 表示系统）
+  R6: assign_at | datetime | 否 |  | 派单时间
+  R7: accept_status | varchar(32) | 否 |  | 待接受/已接受/已拒绝/超时
+  R8: reject_reason | varchar(256) | 是 |  | 拒绝原因
+  R9: is_reassign | tinyint | 否 |  | 是否改派
+
+--- 表 8: 8行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | ID
+  R2: expert_id | bigint | 否 | FK | 专家
+  R3: stat_date | date | 否 | UK | 统计日期（自然日）
+  R4: accepted_count | int | 否 |  | 当日已接单数
+  R5: daily_limit | int | 否 |  | 当日上限（3~5）
+  R6: reset_at | datetime | 否 |  | 重置时间（00:00）
+  R7: is_full | tinyint | 否 |  | 是否满额（派生字段）
+
+--- 表 9: 8行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | 日志 ID
+  R2: application_id | bigint | 否 |  | 申请编号
+  R3: action | varchar(32) | 否 |  | 受理/手动派单/自动分配/改派/拒绝
+  R4: target | varchar(128) | 否 |  | 对象（申请→专家）
+  R5: operator | varchar(64) | 否 |  | 操作人（专员姓名或「平台系统」）
+  R6: reason | varchar(256) | 是 |  | 操作原因
+  R7: created_at | datetime | 否 |  | 时间
+
+--- 表 10: 7行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | 附件 ID
+  R2: application_id | bigint | 否 | FK | 申请
+  R3: file_type | tinyint | 否 |  | 1 切片 2 报告 3 临床资料
+  R4: file_name | varchar(128) | 否 |  | 文件名
+  R5: file_uri | varchar(256) | 否 |  | 存储地址
+  R6: size_bytes | bigint | 是 |  | 文件大小
+
+--- 表 11: 14行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: pathology_no | varchar(64) | 否 | PK | 病理号（日期+流水）
+  R2: patient_name | varchar(64) | 否 |  | 患者姓名
+  R3: patient_ref | varchar(64) | 是 |  | 患者主索引（EMPI）
+  R4: sex | tinyint | 是 |  | 1 男 2 女
+  R5: age | int | 是 |  | 年龄
+  R6: medical_record_no | varchar(64) | 是 |  | 病历号
+  R7: institution_id | bigint | 否 | FK | 送检机构
+  R8: site | varchar(128) | 是 |  | 取材部位
+  R9: clinical_diagnosis | varchar(256) | 是 |  | 临床诊断
+  R10: collected_at | datetime | 否 |  | 采集时间（时间戳1）
+  R11: received_at | datetime | 否 |  | 接收时间（时间戳2）
+  R12: reported_at | datetime | 是 |  | 报告时间（时间戳3）
+  R13: status | varchar(32) | 否 |  | 病例状态
+
+--- 表 12: 11行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | 标本 ID
+  R2: pathology_no | varchar(64) | 否 | FK | 病理号
+  R3: specimen_no | varchar(64) | 否 |  | 标本条码
+  R4: specimen_type | varchar(32) | 否 |  | 切除/活检/穿刺/细胞学
+  R5: fixative | varchar(64) | 是 |  | 固定液类型
+  R6: fix_start | datetime | 是 |  | 固定开始时间
+  R7: collected_at | datetime | 否 |  | 采集时间
+  R8: received_at | datetime | 否 |  | 接收时间
+  R9: status | varchar(32) | 否 |  | 已采集/运送中/已签收/已拒收/已取材/已留存
+  R10: reject_reason | varchar(128) | 是 |  | 拒收原因码（六类）
+
+--- 表 13: 8行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | 蜡块 ID
+  R2: block_no | varchar(64) | 否 |  | 块号（病理号-序号-字母，如 20261203-01-A）
+  R3: specimen_id | bigint | 否 | FK | 标本
+  R4: gross_text | text | 是 |  | 大体描述
+  R5: block_count | int | 是 |  | 取材块数（冰冻时效判定）
+  R6: remaining | varchar(64) | 是 |  | 剩余组织量
+  R7: location | varchar(64) | 是 |  | 存放位置
+
+--- 表 14: 9行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | 玻片 ID
+  R2: slide_no | varchar(64) | 否 |  | 片号（合并片记为 AB）
+  R3: block_id | bigint | 否 | FK | 蜡块
+  R4: slide_type | varchar(32) | 否 |  | HE/IHC/特殊染色/细胞涂片/冰冻
+  R5: stainer_run | varchar(64) | 是 |  | 染色批次
+  R6: reagent_lot | varchar(64) | 是 |  | 试剂批号
+  R7: quality_grade | varchar(16) | 是 |  | 优良/合格/不合格
+  R8: scan_status | varchar(32) | 否 |  | 未扫描/已扫描/失败
+
+--- 表 15: 11行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | 切片 ID
+  R2: slide_id | bigint | 否 | FK | 玻片
+  R3: sop_uid | varchar(128) | 否 | UK | DICOM UID
+  R4: total_pixel_matrix | varchar(32) | 是 |  | 总像素矩阵
+  R5: pyramid_levels | int | 是 |  | 金字塔层级
+  R6: mpp | decimal(10,4) | 是 |  | 微米每像素
+  R7: magnification | varchar(16) | 是 |  | 标称倍率 20×/40×
+  R8: archive_uri | varchar(256) | 否 |  | 对象存储地址
+  R9: scan_at | datetime | 是 |  | 扫描完成时间
+  R10: scan_status | varchar(32) | 否 |  | 扫描状态
+
+--- 表 16: 8行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | 任务 ID
+  R2: device_id | varchar(64) | 否 |  | 扫描仪编号
+  R3: slide_id | bigint | 是 | FK | 玻片
+  R4: status | varchar(32) | 否 |  | 排队/扫描中/完成/失败
+  R5: quality_check | varchar(256) | 是 |  | 质量校验结果
+  R6: retry_count | int | 否 |  | 失败重试次数
+  R7: started_at | datetime | 是 |  | 开始时间
+
+--- 表 17: 11行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | 会诊 ID
+  R2: case_id | bigint | 否 | FK | 病例
+  R3: application_id | bigint | 是 | FK | 申请
+  R4: type | tinyint | 否 |  | 1 即时 2 预约
+  R5: channel | tinyint | 否 |  | 1 常规 2 加急 3 冰冻
+  R6: status | varchar(32) | 否 |  | 待接单/会诊中/已结束/已归档
+  R7: host_id | bigint | 是 |  | 主持人
+  R8: scheduled_at | datetime | 是 |  | 预约时间
+  R9: started_at | datetime | 是 |  | 开始时间
+  R10: ended_at | datetime | 是 |  | 结束时间
+
+--- 表 18: 7行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | ID
+  R2: consultation_id | bigint | 否 | FK | 会诊
+  R3: expert_id | bigint | 否 | FK | 专家
+  R4: role | tinyint | 否 |  | 1 主持人 2 参会专家
+  R5: accept_status | varchar(32) | 否 |  | 待接受/已接受/已拒绝
+  R6: joined_at | datetime | 是 |  | 加入时间
+
+--- 表 19: 10行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: consultation_id | bigint | 否 | PK,FK | 会诊
+  R2: current_slide_id | bigint | 是 |  | 当前切片
+  R3: center_x | decimal(10,2) | 是 |  | 视图中心 X
+  R4: center_y | decimal(10,2) | 是 |  | 视图中心 Y
+  R5: zoom | varchar(16) | 是 |  | 缩放倍率
+  R6: rotation | decimal(10,2) | 是 |  | 旋转角度
+  R7: controller_id | bigint | 是 |  | 当前主控专家
+  R8: version | bigint | 否 |  | 递增状态序号（丢弃过期消息）
+  R9: updated_at | datetime | 否 |  | 更新时间
+
+--- 表 20: 10行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | 标注 ID
+  R2: consultation_id | bigint | 否 | FK | 会诊
+  R3: slide_id | bigint | 是 |  | 切片
+  R4: expert_id | bigint | 否 |  | 创建人
+  R5: x | int | 否 |  | 坐标 X
+  R6: y | int | 否 |  | 坐标 Y
+  R7: radius | int | 是 |  | ROI 半径
+  R8: text | varchar(256) | 是 |  | 标注文字
+  R9: created_at | datetime | 否 |  | 时间
+
+--- 表 21: 9行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | ID
+  R2: consultation_id | bigint | 否 | FK | 会诊
+  R3: x1 | int | 否 |  | 起点 X
+  R4: y1 | int | 否 |  | 起点 Y
+  R5: x2 | int | 否 |  | 终点 X
+  R6: y2 | int | 否 |  | 终点 Y
+  R7: length_um | decimal(10,2) | 是 |  | 长度（μm）
+  R8: expert_id | bigint | 否 |  | 测量人
+
+--- 表 22: 7行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | ID
+  R2: consultation_id | bigint | 否 | FK | 会诊
+  R3: sender_id | bigint | 否 |  | 发送人
+  R4: content | text | 否 |  | 消息/转写文本
+  R5: type | tinyint | 否 |  | 1 文字 2 语音转写
+  R6: created_at | datetime | 否 |  | 时间
+
+--- 表 23: 10行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | ID
+  R2: consultation_id | bigint | 否 | FK | 会诊
+  R3: expert_id | bigint | 否 |  | 专家
+  R4: microscopic | text | 是 |  | 镜下所见
+  R5: diagnosis | text | 否 |  | 诊断意见
+  R6: ihc | text | 是 |  | 免疫组化
+  R7: suggestion | text | 是 |  | 建议
+  R8: is_quoted | tinyint | 否 |  | 是否被主持人引用
+  R9: submitted_at | datetime | 否 |  | 提交时间
+
+--- 表 24: 13行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: report_id | bigint | 否 | PK | 报告 ID
+  R2: version | int | 否 | PK | 版本号
+  R3: consultation_id | bigint | 否 | FK | 会诊
+  R4: status | varchar(32) | 否 |  | 草稿/初审/终审/已发布/已修订/已召回
+  R5: conclusion | text | 否 |  | 诊断结论（必填）
+  R6: conclusion_code | varchar(64) | 是 |  | SNOMED / ICD-O-3 编码
+  R7: ihc_molecular | text | 是 |  | IHC 与分子结果
+  R8: signed_by | bigint | 是 |  | 签发医师
+  R9: reviewed_by | bigint | 是 |  | 审核医师
+  R10: presented_form | varchar(256) | 是 |  | PDF 报告地址
+  R11: tat_hours | decimal(10,2) | 是 |  | 周转小时数
+  R12: issued_at | datetime | 是 |  | 签发时间
+
+--- 表 25: 8行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | ID
+  R2: report_id | bigint | 否 |  | 报告 ID
+  R3: from_version | int | 否 |  | 原版本
+  R4: to_version | int | 否 |  | 新版本
+  R5: reason | varchar(256) | 否 |  | 修订原因
+  R6: operator_id | bigint | 否 |  | 操作人
+  R7: created_at | datetime | 否 |  | 时间
+
+--- 表 26: 6行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | ID
+  R2: name | varchar(64) | 否 |  | 模板名称
+  R3: specialty | varchar(64) | 是 |  | 适用科目
+  R4: fields_json | json | 否 |  | 字段配置（字段、顺序、必填）
+  R5: status | tinyint | 否 |  | 启用状态
+
+--- 表 27: 7行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | ID
+  R2: report_id | bigint | 否 |  | 报告
+  R3: version | int | 否 |  | 版本
+  R4: signer_id | bigint | 否 |  | 签名人
+  R5: certificate | varchar(256) | 否 |  | 签名证书
+  R6: timestamp | datetime | 否 |  | 签名时间戳
+
+--- 表 28: 7行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | ID
+  R2: code | varchar(32) | 否 | UK | 指标编码（PATH-06 等）
+  R3: name | varchar(128) | 否 |  | 指标名称
+  R4: formula | varchar(256) | 否 |  | 计算公式
+  R5: threshold | varchar(64) | 是 |  | 阈值（如 30 分钟）
+  R6: category | tinyint | 否 |  | 1 时效 2 合格率 3 一致性 4 资源
+
+--- 表 29: 8行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | ID
+  R2: metric_code | varchar(32) | 否 |  | 指标
+  R3: period | varchar(16) | 否 |  | 统计周期
+  R4: numerator | decimal(12,2) | 否 |  | 分子
+  R5: denominator | decimal(12,2) | 否 |  | 分母
+  R6: result | decimal(10,4) | 否 |  | 结果
+  R7: alert_level | tinyint | 是 |  | 预警级别
+
+--- 表 30: 10行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | ID
+  R2: actor | varchar(64) | 否 |  | 操作人
+  R3: action | varchar(64) | 否 |  | 操作类型
+  R4: object | varchar(128) | 否 |  | 对象
+  R5: field | varchar(64) | 是 |  | 变更字段
+  R6: before_value | varchar(256) | 是 |  | 前值
+  R7: after_value | varchar(256) | 是 |  | 后值
+  R8: ip | varchar(32) | 是 |  | IP
+  R9: created_at | datetime | 否 |  | 时间
+
+--- 表 31: 6行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | ID
+  R2: patient_ref | varchar(64) | 否 |  | 患者
+  R3: scope | varchar(128) | 否 |  | 授权范围
+  R4: valid_until | datetime | 是 |  | 有效期
+  R5: created_at | datetime | 否 |  | 时间
+
+--- 表 32: 7行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | ID
+  R2: user_id | bigint | 否 |  | 访问人
+  R3: object_type | varchar(32) | 否 |  | 对象类型（切片/报告）
+  R4: object_id | varchar(64) | 否 |  | 对象 ID
+  R5: action | varchar(32) | 否 |  | 查看/下载/分享
+  R6: created_at | datetime | 否 |  | 时间
+
+--- 表 33: 9行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | ID
+  R2: receiver_id | bigint | 否 |  | 接收人
+  R3: type | varchar(32) | 否 |  | 申请受理/派单/报告/超时
+  R4: title | varchar(128) | 否 |  | 标题
+  R5: content | text | 是 |  | 内容
+  R6: target | varchar(128) | 是 |  | 跳转目标
+  R7: is_read | tinyint | 否 |  | 已读
+  R8: created_at | datetime | 否 |  | 时间
+
+--- 表 34: 9行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | ID
+  R2: direction | varchar(16) | 否 |  | 入/出
+  R3: protocol | varchar(32) | 否 |  | HL7/DICOM/JSON
+  R4: endpoint | varchar(128) | 否 |  | 接口
+  R5: payload | text | 是 |  | 报文摘要
+  R6: status | varchar(32) | 否 |  | 成功/失败
+  R7: retry_count | int | 否 |  | 重试次数
+  R8: created_at | datetime | 否 |  | 时间
+
+--- 表 35: 8行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | ID
+  R2: application_id | bigint | 否 |  | 申请
+  R3: consult_type | tinyint | 否 |  | 会诊类型
+  R4: expert_level | varchar(32) | 是 |  | 专家级别
+  R5: count | int | 否 |  | 次数
+  R6: amount | decimal(12,2) | 是 |  | 金额
+  R7: settled_at | datetime | 是 |  | 对账时间
+
+--- 表 36: 9行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | ID
+  R2: batch_no | varchar(64) | 否 | UK | 批次号
+  R3: scope | varchar(128) | 否 |  | 起止病理号
+  R4: entity_type | varchar(64) | 否 |  | 蜡块/玻片/WSI/涂片
+  R5: count | int | 否 |  | 数量
+  R6: location | varchar(128) | 否 |  | 保管位置
+  R7: archived_at | datetime | 否 |  | 归档时间
+  R8: retention_years | int | 否 |  | 保留年限（15/1/0.04）
+
+--- 表 37: 11行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | ID
+  R2: loan_no | varchar(64) | 否 |  | 借出单号
+  R3: slide_ids | varchar(256) | 否 |  | 玻片号列表
+  R4: borrower | varchar(64) | 否 |  | 借用人
+  R5: purpose | varchar(64) | 是 |  | 用途
+  R6: loan_at | datetime | 否 |  | 借出时间
+  R7: due_at | datetime | 否 |  | 应还时间
+  R8: return_at | datetime | 是 |  | 归还时间
+  R9: status | varchar(32) | 否 |  | 在借/超期/已还
+  R10: diff_note | varchar(256) | 是 |  | 差异说明
+
+--- 表 38: 7行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | ID
+  R2: dict_type | varchar(32) | 否 |  | 字典类型
+  R3: code | varchar(32) | 否 |  | 编码
+  R4: label | varchar(64) | 否 |  | 显示名
+  R5: sort | int | 是 |  | 排序
+  R6: status | tinyint | 否 |  | 启用
+
+--- 表 39: 6行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | ID
+  R2: code | varchar(32) | 否 | UK | 科目编码
+  R3: name | varchar(64) | 否 |  | 科目名称（乳腺病理等）
+  R4: sort | int | 是 |  | 排序
+  R5: status | tinyint | 否 |  | 启用
+
+--- 表 40: 5行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: id | bigint | 否 | PK | ID
+  R2: code | varchar(32) | 否 | UK | 编码
+  R3: name | varchar(64) | 否 |  | HE/IHC/特染/冰冻
+  R4: status | tinyint | 否 |  | 启用
+
+--- 表 41: 5行 x 5列 ---
+  R0: 字段名 | 类型 | 允许空 | 键 | 说明
+  R1: 阶段 | 建表范围 | 表数 | 目标 | 
+  R2: MVP | A/B/C/D/E 核心表 | 约 20 | 跑通申请→派单→会诊→报告闭环 | 
+  R3: 二期 | F/G 质控与运营表 | 约 10 | 质控、审计、计费、归档 | 
+  R4: 三期 | H 字典与扩展表 | 约 11 | 字典、模板、统计 | 

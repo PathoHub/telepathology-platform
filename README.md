@@ -11,6 +11,9 @@
 | `index.html` | 原始交互原型（单文件，14 个视图，纯前端演示数据，零 API） |
 | `角色-菜单-接口对照表.md` | 原型视图 → 角色 / 菜单 / 接口 / 数据模型 的落地映射，业务开发蓝图 |
 | `底层启动说明.md` | 本地环境端口、隔离策略、重启步骤、踩坑记录 |
+| **`一键部署.md`** | **傻瓜式部署：从 clone 到登录，全程复制粘贴（推荐先看这个）** |
+| `docker-compose.yml` + `sql/init/` + `Docker使用说明.md` | 一键启动 MySQL/Redis 的容器化依赖，团队 clone 后 `python scripts/bootstrap.py` 即可 |
+| `.env.example` + `scripts/*.py` | 端口配置 + 自动化脚本（初始化/编译/启动后端/启动前端） |
 | `病理信息化厂商功能流程与接口字段级拆解报告.docx` | 行业调研：厂商功能流程与接口字段级拆解 |
 | `病理信息化厂商功能流程与行业标准调研.docx` | 行业调研：标准体系（IHE PaLM / DICOM WSI / HL7 FHIR） |
 | `远程病理会诊平台设计方案(2).docx` | 整体设计方案 |
@@ -23,24 +26,28 @@
 - Node.js 22 + pnpm 10（`corepack` 自动装）
 - Docker Desktop（跑 MySQL 与 Redis）
 
-### 步骤
+### 步骤（傻瓜式，推荐）
 
 ```bash
-# 1. 数据库与缓存
-docker start tp-mysql tp-redis
+# 1. 端口配置（可选，默认 3307/6380）
+cp .env.example .env          # Windows: copy .env.example .env
 
-# 2. 后端（8080）
-cd RuoYi-Vue-Plus
-"C:/Program Files/Microsoft/jdk-21.0.12.101-hotspot/bin/java" -jar ruoyi-admin/target/ruoyi-admin.jar &
+# 2. 一键起数据库+Redis（自动导入 82 张表）
+python scripts/bootstrap.py
 
-# 3. 前端（5173）
-cd ../plus-ui
-pnpm dev --port 5173 &
+# 3. 编译后端（一次性）
+python scripts/build-backend.py
+
+# 4. 启动后端（终端保持开着）
+python scripts/start-backend.py
+
+# 5. 另开终端启动前端
+python scripts/start-frontend.py
 ```
 
 浏览器打开 http://localhost:5173 ，账号 `admin` / `admin123`。
 
-首次部署或换机器时，需先建库导 SQL、编译后端、安装前端依赖，完整步骤见 [`底层启动说明.md`](./底层启动说明.md)。
+**从头到尾的详细步骤、常见问题、脚本说明见 [`一键部署.md`](./一键部署.md)。** 手动部署与踩坑记录见 [`底层启动说明.md`](./底层启动说明.md)。
 
 ## 三、端口与隔离
 
