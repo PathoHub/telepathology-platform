@@ -592,3 +592,20 @@ body{font-size:14px}
 .on-dot{width:6px;height:6px;border-radius:50%;background:#12B886;display:inline-block;margin-right:4px}
 
 }
+
+/* ===== 根视图自身：.tp-scope 与 .view 是同一个元素，必须用顶层选择器，
+       否则被上面的 .tp-scope{ .view{...} } 后代选择器吃掉，导致全屏铺开不居中 ===== */
+.tp-scope.view{
+  display:block;
+  width:100%;
+  max-width:1480px;
+  margin:0 auto;
+  padding:20px 24px 32px;
+}
+/* 大屏下卡片不要太窄：每行约 4 列 */
+.tp-scope.view .grid{grid-template-columns:repeat(auto-fill,minmax(258px,1fr))}
+/* 右侧信息栏略宽 */
+.tp-scope.view .wb-grid{grid-template-columns:minmax(0,1fr) 300px}
+@media (max-width:1180px){
+  .tp-scope.view .wb-grid{grid-template-columns:1fr}
+}
