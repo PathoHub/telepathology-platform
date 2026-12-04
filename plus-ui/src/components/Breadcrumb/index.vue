@@ -35,10 +35,8 @@ const getBreadcrumb = () => {
   } else {
     matched = route.matched.filter(item => item.meta && item.meta.title);
   }
-  // 判断是否为首页
-  if (!isDashboard(matched[0])) {
-    matched = [{ path: '/index', meta: { title: '首页' } }].concat(matched);
-  }
+  // 单壳方案：不显示「首页」面包屑，工作台即首页
+
   levelList.value = matched.filter(item => item.meta && item.meta.title && item.meta.breadcrumb !== false);
 };
 const findPathNum = (str, char = '/') => {

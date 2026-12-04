@@ -195,7 +195,7 @@ const handleLogin = () => {
       localStorage.removeItem('password');
       const [err] = await to(userStore.login(loginForm.value));
       if (!err) {
-        const redirectUrl = redirect.value || '/';
+        const redirectUrl = redirect.value || '/pathology/workbench';
         await router.push(redirectUrl);
         loading.value = false;
       } else {

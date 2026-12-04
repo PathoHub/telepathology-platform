@@ -65,13 +65,14 @@ export const constantRoutes: RouteRecordRaw[] = [
   {
     path: '',
     component: Layout,
-    redirect: '/index',
+    redirect: '/pathology/workbench',
     children: [
       {
         path: '/index',
         component: () => import('@/views/index.vue'),
         name: 'Index',
-        meta: { title: '首页', icon: 'dashboard', affix: true }
+        hidden: true,
+        meta: { title: '首页', icon: 'dashboard' }
       }
     ]
   },
