@@ -1,0 +1,2400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>云镜 · 远程病理会诊平台（界面原型）</title>
+<style>
+/* ===== 全局 ===== */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#eef2f6; --card:#ffffff; --ink:#17212b; --sub:#5b6b7c; --muted:#8896a5;
+  --line:#e4eaf0; --line-2:#d7dee6;
+  --pri:#1668c4; --pri-d:#0f4f97; --pri-soft:#e9f2fd;
+  --teal:#0f9d8c; --teal-soft:#e6f6f3;
+  --amber:#c97a10; --amber-soft:#fdf2e0;
+  --danger:#c9453f; --danger-soft:#fdecea;
+  --dark:#0f141a; --dark-2:#161d25; --dark-3:#1e2731; --dark-line:#2a3441; --dark-ink:#e6edf4; --dark-sub:#93a3b4;
+  --radius:12px; --shadow:0 1px 2px rgba(16,34,54,.05), 0 6px 18px rgba(16,34,54,.06);
+  --font:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13px;line-height:1.5}
+body{-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;font-size:13px;border:0;cursor:pointer;background:none;color:inherit}
+::selection{background:rgba(22,104,196,.18)}
+
+/* ===== 顶栏 / 标签栏 ===== */
+.topbar{position:sticky;top:0;z-index:40;height:56px;display:flex;align-items:center;gap:14px;
+  padding:0 18px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(140deg,#1e7fd8,#0f4f97);
+  display:grid;place-items:center;box-shadow:0 3px 10px rgba(22,104,196,.3)}
+.brand .mark svg{width:17px;height:17px}
+.brand .name{font-size:15px;font-weight:600;letter-spacing:.3px}
+.brand .name i{font-style:normal;color:var(--pri)}
+.brand .tag{font-size:11px;color:var(--muted);border-left:1px solid var(--line-2);padding-left:10px;margin-left:2px}
+.topbar .spacer{flex:1}
+.sync-pill{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--teal);
+  background:var(--teal-soft);border:1px solid #d3ece7;padding:5px 10px;border-radius:999px}
+.sync-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 3px rgba(15,157,140,.15)}
+.user{display:flex;align-items:center;gap:9px;padding:5px 8px 5px 5px;border-radius:999px;border:1px solid var(--line)}
+.user .av{width:28px;height:28px;border-radius:50%;background:linear-gradient(140deg,#3f8ee0,#1a5fa8);
+  color:#fff;font-size:12px;display:grid;place-items:center;font-weight:600}
+.user .who{line-height:1.15}
+.user .who b{display:block;font-size:12.5px;font-weight:600}
+.user .who span{font-size:10.5px;color:var(--muted)}
+.tabbar{position:sticky;top:56px;z-index:39;display:flex;gap:4px;padding:0 14px;background:#fff;border-bottom:1px solid var(--line)}
+.tabbar button{position:relative;padding:11px 14px 12px;font-size:13px;color:var(--sub);border-radius:8px 8px 0 0}
+.tabbar button.active{color:var(--pri);font-weight:600}
+.tabbar button.active:after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;background:var(--pri);border-radius:2px}
+.tabbar .kick{margin-left:auto;display:flex;align-items:center;gap:8px;padding:0 6px;font-size:11.5px;color:var(--muted)}
+
+/* ===== 视图容器 ===== */
+.view{display:none;padding:16px 18px 26px;max-width:1240px;margin:0 auto}
+.view.on{display:block}
+#v-login{padding:0}
+.page-head{display:flex;align-items:flex-end;gap:12px;margin:2px 0 14px}
+.page-head h1{margin:0;font-size:19px;font-weight:600;letter-spacing:.2px}
+.page-head .desc{font-size:12px;color:var(--muted);padding-bottom:3px}
+.page-head .spacer{flex:1}
+
+/* ===== 通用元件 ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 14px;border-radius:9px;
+  border:1px solid var(--line-2);background:#fff;color:var(--ink);font-size:12.5px;transition:.15s}
+.btn:hover{border-color:#c3cedb;background:#fbfcfe}
+.btn.pri{background:linear-gradient(180deg,#1c74cf,#1462b8);border-color:#1462b8;color:#fff;box-shadow:0 2px 8px rgba(22,104,196,.22)}
+.btn.pri:hover{filter:brightness(1.04)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--pri);padding:0 8px}
+.btn.sm{height:28px;padding:0 10px;font-size:12px;border-radius:7px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.pill{display:inline-flex;align-items:center;gap:5px;height:21px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:500}
+.pill:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.85}
+.pill.wait{color:var(--amber);background:var(--amber-soft)}
+.pill.live{color:var(--pri);background:var(--pri-soft)}
+.pill.done{color:#0f8a6b;background:var(--teal-soft)}
+.pill.sign{color:#6b7788;background:#f0f3f7}
+.pill.ihc{color:#8a5cc9;background:#f3edfc}
+.pill.he{color:#c4557d;background:#fdeef3}
+.tag{display:inline-block;padding:2px 7px;border-radius:6px;background:#f2f5f9;color:var(--sub);font-size:11px}
+.hr{height:1px;background:var(--line);margin:14px 0}
+.kv{display:grid;grid-template-columns:76px 1fr;gap:7px 10px;font-size:12.5px}
+.kv .k{color:var(--muted)}
+.kv .v{color:var(--ink)}
+.mini-note{font-size:11px;color:var(--muted)}
+
+/* ===== 登录 ===== */
+.login-wrap{min-height:100vh;display:grid;grid-template-columns:1.05fr .95fr;background:#fff}
+.login-left{position:relative;overflow:hidden;background:
+  radial-gradient(900px 500px at 20% 10%, #1a4f8a 0%, transparent 60%),
+  linear-gradient(160deg,#0d2138,#0a1725 60%,#0b1b2b);color:#fff;padding:44px 44px 36px;display:flex;flex-direction:column}
+.login-left .brand{color:#fff}
+.login-left .brand .tag{color:#8fa9c4;border-color:#2a4058}
+.login-left .tagline{margin-top:auto;max-width:420px}
+.login-left .tagline h2{margin:0 0 12px;font-size:27px;font-weight:600;line-height:1.36;letter-spacing:.4px}
+.login-left .tagline p{margin:0;color:#9fb4ca;font-size:13px;line-height:1.8}
+.login-left .dots{display:flex;gap:18px;margin-top:26px}
+.login-left .dots div{font-size:12px;color:#a9bdd2}
+.login-left .dots b{display:block;font-size:19px;color:#fff;font-weight:600}
+.login-left .art{position:absolute;right:-70px;top:88px;width:360px;height:270px;border-radius:16px;
+  background:radial-gradient(circle at 30% 35%, #f6dde5 0%, #e9c2cd 45%, #d9a5b6 100%);
+  box-shadow:0 30px 60px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25);transform:rotate(-6deg);opacity:.92}
+.login-left .art:after{content:"";position:absolute;inset:0;border-radius:16px;background-image:
+  radial-gradient(circle at 62% 28%, rgba(112,58,140,.55) 0 6px, transparent 7px),
+  radial-gradient(circle at 40% 55%, rgba(112,58,140,.45) 0 5px, transparent 6px),
+  radial-gradient(circle at 72% 66%, rgba(112,58,140,.4) 0 4px, transparent 5px),
+  radial-gradient(circle at 22% 74%, rgba(112,58,140,.5) 0 5px, transparent 6px),
+  radial-gradient(circle at 55% 18%, rgba(112,58,140,.35) 0 4px, transparent 5px)}
+.login-left .art .zoom{position:absolute;right:-22px;bottom:-26px;width:96px;height:96px;border-radius:50%;
+  border:6px solid rgba(255,255,255,.6);box-shadow:0 10px 30px rgba(0,0,0,.35);
+  background:radial-gradient(circle at 45% 45%, #f0ccd5, #dba6b7)}
+.login-left .art .zoom:after{content:"";position:absolute;left:78px;top:76px;width:54px;height:14px;border-radius:10px;
+  background:rgba(255,255,255,.65);transform:rotate(45deg)}
+.login-right{display:flex;align-items:center;justify-content:center;padding:40px 32px;background:#f7fafc}
+.login-box{width:100%;max-width:352px}
+.login-box h3{margin:0 0 6px;font-size:20px;font-weight:600}
+.login-box .hint{font-size:12px;color:var(--muted);margin-bottom:22px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:var(--sub);margin-bottom:6px}
+.field .inp{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;background:#fff;
+  border:1px solid var(--line-2);border-radius:10px}
+.field .inp input{flex:1;border:0;outline:none;font-size:13.5px;color:var(--ink);background:transparent;font-family:inherit}
+.field .inp svg{width:15px;height:15px;color:#9aa9b8}
+.field .inp.sel{position:relative}
+.field .inp select{flex:1;border:0;outline:none;font-size:13.5px;color:var(--ink);background:transparent;
+  font-family:inherit;appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:16px}
+.field .inp.sel:after{content:"";position:absolute;right:14px;top:50%;width:6px;height:6px;pointer-events:none;
+  border-right:1.5px solid #8a94a6;border-bottom:1.5px solid #8a94a6;transform:translateY(-70%) rotate(45deg)}
+.login-btn{width:100%;height:44px;border-radius:10px;font-size:14px;font-weight:600;margin-top:8px;
+  background:linear-gradient(180deg,#1c74cf,#1462b8);color:#fff;box-shadow:0 6px 18px rgba(22,104,196,.28)}
+.login-foot{margin-top:18px;display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+.login-note{margin-top:20px;display:flex;gap:8px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:10px;font-size:11.5px;color:var(--sub);line-height:1.6}
+.login-note b{white-space:nowrap;color:var(--ink);font-weight:600}
+
+/* ===== 工作台 ===== */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.stat{padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.stat .lab{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.stat .num{font-size:23px;font-weight:600;letter-spacing:.5px;line-height:1.2}
+.stat .num small{font-size:11px;color:var(--muted);font-weight:400;margin-left:4px}
+.stat .num.a{color:var(--amber)} .stat .num.b{color:var(--pri)} .stat .num.c{color:#0f8a6b} .stat .num.d{color:#6b7788}
+.wb-grid{display:grid;grid-template-columns:1fr 276px;gap:14px}
+.filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{height:28px;padding:0 11px;border-radius:999px;border:1px solid var(--line-2);background:#fff;font-size:12px;color:var(--sub)}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.search{flex:1;min-width:160px;display:flex;align-items:center;gap:7px;height:30px;padding:0 10px;background:#fff;border:1px solid var(--line-2);border-radius:8px;color:var(--muted)}
+.search input{border:0;outline:none;width:100%;font-size:12px;background:transparent;font-family:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:12px}
+.slide-card{overflow:hidden;display:flex;flex-direction:column;transition:.18s}
+.slide-card:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(16,34,54,.1)}
+.thumb{position:relative;aspect-ratio:4/3;background:#dfe6ee;overflow:hidden}
+.thumb canvas{width:100%;height:100%;display:block}
+.thumb .type{position:absolute;left:9px;top:9px;background:rgba(12,24,38,.62);color:#fff;font-size:10.5px;
+  padding:3px 7px;border-radius:6px;backdrop-filter:blur(4px)}
+.thumb .state{position:absolute;right:9px;top:9px}
+.thumb .count{position:absolute;right:9px;bottom:9px;background:rgba(12,24,38,.6);color:#fff;font-size:10.5px;
+  padding:3px 7px;border-radius:6px}
+.cbody{padding:11px 12px 12px;display:flex;flex-direction:column;gap:3px;flex:1}
+.cbody .p{display:flex;align-items:center;gap:7px}
+.cbody .p b{font-size:14px;font-weight:600}
+.cbody .p .sex{font-size:11px;color:var(--muted)}
+.cbody .site{font-size:12px;color:var(--sub)}
+.cbody .meta{font-size:11px;color:var(--muted)}
+.cfoot{display:flex;gap:8px;padding:0 12px 12px}
+.cfoot .btn{flex:1}
+.aside-card{padding:13px 14px;margin-bottom:12px}
+.aside-card h4{margin:0 0 10px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.sch{display:flex;gap:10px;padding:9px 0;border-top:1px dashed var(--line)}
+.sch:first-of-type{border-top:0;padding-top:2px}
+.sch .t{width:46px;flex:none;font-size:11.5px;color:var(--pri);font-weight:600}
+.sch .d{flex:1}
+.sch .d b{display:block;font-size:12.5px;font-weight:600}
+.sch .d span{font-size:11px;color:var(--muted)}
+.sch .join{height:24px;padding:0 9px;font-size:11px;border-radius:6px;border:1px solid var(--line-2);background:#fff;color:var(--pri);align-self:center}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.quick a{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fbfcfe;font-size:12px;color:var(--sub)}
+.quick a:hover{border-color:#cfdae6;color:var(--pri)}
+.quick .ico{width:24px;height:24px;border-radius:7px;background:var(--pri-soft);display:grid;place-items:center;color:var(--pri);font-size:12px}
+
+/* ===== 新建病例 / 上传 ===== */
+.up-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.panel{padding:15px 16px}
+.panel h4{margin:0 0 12px;font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:8px}
+.panel h4 .no{width:18px;height:18px;border-radius:50%;background:var(--pri-soft);color:var(--pri);font-size:11px;display:grid;place-items:center;font-weight:600}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.inp2{height:36px;padding:0 10px;border:1px solid var(--line-2);border-radius:8px;background:#fff;font-size:12.5px;color:var(--ink);width:100%;font-family:inherit;outline:none}
+.inp2::placeholder{color:#aab7c5}
+.lbl{font-size:11.5px;color:var(--sub);margin:0 0 5px}
+.drop{border:1.5px dashed #bfcfdd;border-radius:12px;background:#fafcfe;padding:20px;text-align:center;color:var(--sub)}
+.drop .big{width:38px;height:38px;margin:0 auto 8px;border-radius:10px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:var(--pri)}
+.drop b{display:block;font-size:13px;color:var(--ink);margin-bottom:3px}
+.drop span{font-size:11.5px;color:var(--muted)}
+.drop em{display:inline-block;margin-top:9px;font-style:normal;font-size:11px;color:var(--muted)}
+.queue{margin-top:12px}
+.q-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.q-row .fname{flex:1;min-width:0}
+.q-row .fname b{display:block;font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q-row .fname span{font-size:10.5px;color:var(--muted)}
+.bar{width:96px;height:5px;border-radius:4px;background:#e9eef4;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#2b8ae0,#1462b8)}
+.q-row .pct{width:34px;text-align:right;font-size:11px;color:var(--sub)}
+.type-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.type-tags .t{font-size:11px;padding:4px 9px;border-radius:999px;border:1px solid var(--line-2);background:#fff;color:var(--sub)}
+.type-tags .t.on{border-color:var(--pri);background:var(--pri-soft);color:var(--pri)}
+.upload-foot{display:flex;align-items:center;gap:10px;margin-top:14px}
+.upload-foot .mini-note{flex:1}
+
+/* ===== 病例详情 ===== */
+.case-head{display:flex;align-items:center;gap:14px;padding:14px 16px;margin-bottom:14px}
+.case-head .av{width:44px;height:44px;border-radius:12px;background:linear-gradient(140deg,#eaf2fb,#d8e7f8);color:var(--pri);display:grid;place-items:center;font-size:15px;font-weight:600}
+.case-head .t b{font-size:17px;font-weight:600;margin-right:8px}
+.case-head .t span{font-size:12px;color:var(--sub)}
+.case-head .tags{display:flex;gap:6px;margin-top:5px}
+.case-head .spacer{flex:1}
+.case-grid{display:grid;grid-template-columns:1fr 300px;gap:14px}
+.slides-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.slides-tbl th{text-align:left;font-weight:500;color:var(--muted);font-size:11.5px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.slides-tbl td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.slides-tbl tr:last-child td{border-bottom:0}
+.slides-tbl .nm{display:flex;align-items:center;gap:9px}
+.slides-tbl .nm .sw{width:40px;height:30px;border-radius:5px;overflow:hidden;flex:none;background:#e6edf4}
+.slides-tbl .nm canvas{width:100%;height:100%;display:block}
+.slides-tbl .nm b{font-size:12.5px;font-weight:500}
+.timeline{padding-left:6px}
+.tl{position:relative;padding:0 0 14px 18px;border-left:2px solid #e7edf4}
+.tl:before{content:"";position:absolute;left:-6px;top:2px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #c9d6e3}
+.tl.on:before{border-color:var(--pri);background:var(--pri-soft)}
+.tl b{font-size:12.5px;font-weight:600}
+.tl span{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+.tl p{margin:3px 0 0;font-size:12px;color:var(--sub)}
+
+/* ===== 会诊室 ===== */
+.room{background:var(--dark);border-radius:14px;overflow:hidden;box-shadow:0 16px 40px rgba(8,16,26,.35);
+  display:grid;grid-template-columns:148px 1fr 296px;height:calc(100vh - 150px);min-height:520px}
+.room-left{background:var(--dark-2);border-right:1px solid var(--dark-line);padding:12px 10px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.room-left .h{font-size:11px;color:var(--dark-sub);letter-spacing:.5px}
+.mini-slide{border:1px solid var(--dark-line);border-radius:8px;overflow:hidden;background:#0b1016}
+.mini-slide canvas{width:100%;height:64px;display:block}
+.mini-slide .cap{font-size:10.5px;color:var(--dark-sub);padding:4px 6px;display:flex;justify-content:space-between}
+.mini-slide.on{border-color:#2f81f7;box-shadow:0 0 0 2px rgba(47,129,247,.18)}
+.mini-slide .cap b{color:#cfdcea;font-weight:500}
+.mini-slide canvas,.thumb canvas,.sw canvas,.ref-slide canvas{filter:saturate(1.3) contrast(1.15)}
+.room-center{position:relative;display:flex;flex-direction:column;min-width:0}
+.room-top{height:44px;display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--dark-2);border-bottom:1px solid var(--dark-line);overflow:hidden}
+.room-top .case{font-size:12px;color:#cfdcea}
+.room-top .case b{color:#fff;font-weight:600}
+.room-top .sep{width:1px;height:14px;background:var(--dark-line)}
+.room-top .ctrl-badge{display:flex;align-items:center;gap:6px;font-size:11px;color:#9fe3d4;background:rgba(15,157,140,.14);border:1px solid rgba(15,157,140,.4);padding:4px 8px;border-radius:999px}
+.room-top .ctrl-badge .d{width:6px;height:6px;border-radius:50%;background:#2bd6ba}
+.room-top .spacer{flex:1}
+.room-top .tm{font-size:11.5px;color:var(--dark-sub)}
+.viewer{position:relative;flex:1;background:#070a0e;overflow:hidden;min-height:0}
+.viewer canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.viewer canvas:active{cursor:grabbing}
+.v-tools{position:absolute;left:12px;top:12px;display:flex;gap:6px;background:rgba(18,26,36,.82);
+  border:1px solid var(--dark-line);border-radius:10px;padding:5px;backdrop-filter:blur(6px)}
+.v-tools button{width:30px;height:28px;border-radius:7px;color:#cfdcea;font-size:12px;display:grid;place-items:center}
+.v-tools button:hover{background:#22303d}
+.v-tools button.on{background:#2f81f7;color:#fff}
+.v-tools .div{width:1px;background:var(--dark-line)}
+.v-tip{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;
+  padding:5px 12px;border-radius:999px;background:rgba(18,26,36,.86);border:1px solid var(--dark-line);color:#b9c8d7;font-size:11px}
+.v-tip .d{width:6px;height:6px;border-radius:50%;background:#2bd6ba}
+.nav-map{position:absolute;right:12px;bottom:12px;width:144px;padding:6px;border-radius:9px;background:rgba(18,26,36,.85);border:1px solid var(--dark-line)}
+.nav-map canvas{position:static;width:130px;height:98px;border-radius:5px;cursor:crosshair;display:block}
+.nav-map .lab{font-size:10px;color:var(--dark-sub);display:flex;justify-content:space-between;padding:2px 2px 0}
+.zoom-lv{position:absolute;right:12px;top:12px;font-size:11px;color:#b9c8d7;background:rgba(18,26,36,.85);border:1px solid var(--dark-line);padding:4px 9px;border-radius:7px}
+.room-bar{height:52px;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--dark-2);border-top:1px solid var(--dark-line)}
+.rbtn{width:38px;height:34px;border-radius:9px;background:#22303d;color:#cfdcea;display:grid;place-items:center;font-size:14px}
+.rbtn.on{background:#2f81f7;color:#fff}
+.rbtn.danger{background:#c9453f;color:#fff}
+.room-bar .spacer{flex:1}
+.room-bar .ask{height:32px;padding:0 12px;border-radius:8px;border:1px solid #3b4b5c;color:#cfdcea;font-size:12px;background:#1a2530}
+.room-bar .txt{font-size:11.5px;color:var(--dark-sub)}
+.room-right{background:var(--dark-2);border-left:1px solid var(--dark-line);display:flex;flex-direction:column;min-height:0}
+.room-right .sec{padding:11px 12px;border-bottom:1px solid var(--dark-line)}
+.room-right .sec h5{margin:0 0 9px;font-size:11.5px;font-weight:500;color:var(--dark-sub);display:flex;justify-content:space-between;align-items:center}
+.room-right .sec h5 span{color:#7f8fa1;font-size:10.5px}
+.persons{display:flex;flex-direction:column;gap:8px}
+.person{display:flex;align-items:center;gap:9px}
+.person .av{width:26px;height:26px;border-radius:50%;background:linear-gradient(140deg,#3f8ee0,#1a5fa8);color:#fff;font-size:11px;display:grid;place-items:center;font-weight:600}
+.person .av.g{background:linear-gradient(140deg,#2fae9a,#177f70)}
+.person .av.p{background:linear-gradient(140deg,#8a6ad0,#5f43a8)}
+.person .nm{flex:1;font-size:12px;color:#dce6f0}
+.person .nm span{display:block;font-size:10px;color:#7f8fa1}
+.person .st{font-size:10px;color:#2bd6ba}
+.person .st.mute{color:#7f8fa1}
+.person .st.ctrl{color:#ffcf6b}
+.opinions{display:flex;flex-direction:column;gap:9px;overflow:auto}
+.op{background:#1a232d;border:1px solid #26313d;border-radius:9px;padding:8px 9px}
+.op .top{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+.op .top b{font-size:11.5px;color:#dce6f0;font-weight:500}
+.op .top span{font-size:10px;color:#7f8fa1;margin-left:auto}
+.op p{margin:0;font-size:11.5px;color:#b9c8d7;line-height:1.55}
+.op .unread{border-color:rgba(47,129,247,.45);background:#17222f}
+.chat-line{font-size:11px;color:#9fb0c1;line-height:1.7}
+.film{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;padding:6px;border-radius:10px;
+  background:rgba(12,17,23,.9);border:1px solid var(--dark-line);backdrop-filter:blur(6px)}
+.film button{position:relative;width:60px;padding:0;border:1px solid #2a3441;border-radius:7px;background:#0f151c;overflow:hidden;cursor:pointer}
+.film button canvas{display:block;width:60px;height:36px}
+.film button b{display:block;font-size:9.5px;color:#cfdcea;font-weight:500;padding:2px 0 3px;letter-spacing:.2px}
+.film button.on{border-color:#2f81f7;box-shadow:0 0 0 2px rgba(47,129,247,.2)}
+.kv-dark{display:grid;grid-template-columns:62px 1fr;gap:3px 8px;font-size:11px;color:#cfdcea;line-height:1.6}
+.kv-dark span{color:#7f8fa1}
+.kv-dark b{font-weight:500;color:#dce6f0}
+.ref-slide{border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#0b1015}
+.ref-slide canvas{display:block;width:100%;height:132px}
+.chat-line b{color:#cfe0f1;font-weight:500}
+.report-cta{margin:auto 12px 12px;padding:11px;border-radius:10px;background:#1c2a37;border:1px solid #2c3d4d}
+.report-cta b{display:block;font-size:12px;color:#dce6f0;margin-bottom:3px}
+.report-cta span{font-size:10.5px;color:#8fa1b2}
+.report-cta button{width:100%;height:34px;margin-top:9px;border-radius:8px;background:linear-gradient(180deg,#2f81f7,#1f66cf);color:#fff;font-size:12.5px;font-weight:500}
+.room-foot{display:flex;justify-content:space-between;font-size:10.5px;color:#6f8091;padding:8px 4px 0}
+
+/* ===== 报告 ===== */
+.rep-grid{display:grid;grid-template-columns:1fr 300px;gap:14px}
+.rep-doc{padding:0;overflow:hidden}
+.rep-doc .rh{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.rep-doc .rh b{font-size:15px;font-weight:600}
+.rep-doc .rh .pill{margin-left:auto}
+.rep-doc .body{padding:16px 18px}
+.patient-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:10px 12px;background:#f7fafd;border:1px solid var(--line);border-radius:10px;margin-bottom:16px}
+.patient-strip div{font-size:11.5px;color:var(--muted)}
+.patient-strip div b{display:block;font-size:12.5px;color:var(--ink);font-weight:500;margin-top:2px}
+.rfield{margin-bottom:15px}
+.rfield .top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.rfield .top label{font-size:12px;font-weight:600;color:var(--ink)}
+.rfield .top .req{font-size:10.5px;color:var(--danger);background:var(--danger-soft);padding:1px 5px;border-radius:4px}
+.rfield .top .spacer{flex:1}
+.rfield .top .mini-note{font-size:10.5px}
+.ta{width:100%;min-height:86px;padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;background:#fff;
+  font-family:inherit;font-size:12.5px;line-height:1.75;color:var(--ink);resize:vertical;outline:none}
+.ta:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(22,104,196,.08)}
+.ta.short{min-height:56px}
+.voice{margin-top:8px;display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid #d6e4f5;background:#f3f8fe;border-radius:10px}
+.mic{width:40px;height:40px;border-radius:50%;background:linear-gradient(180deg,#2b8ae0,#1462b8);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 4px 12px rgba(22,104,196,.28)}
+.mic.rec{background:linear-gradient(180deg,#e2564f,#c9453f);box-shadow:0 0 0 4px rgba(201,69,63,.14)}
+.wave{display:flex;align-items:center;gap:2.5px;height:22px;flex:1}
+.wave i{width:2.5px;border-radius:2px;background:#9dc3e8;height:var(--h,8px);animation:w .9s ease-in-out infinite alternate}
+.wave i:nth-child(3n){animation-delay:.18s}.wave i:nth-child(4n){animation-delay:.32s}.wave i:nth-child(5n){animation-delay:.46s}
+@keyframes w{to{height:18px}}
+.voice .st{font-size:11px;color:var(--sub);white-space:nowrap}
+.voice .polish{height:26px;padding:0 9px;border-radius:7px;border:1px solid #cfe0f3;background:#fff;color:var(--pri);font-size:11px}
+.rep-foot{display:flex;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid var(--line);background:#fbfcfe}
+.rep-foot .mini-note{flex:1}
+.sign-card{padding:14px 15px;margin-bottom:12px}
+.sign-card h4{margin:0 0 9px;font-size:13px;font-weight:600}
+.sign-row{display:flex;align-items:center;gap:9px;font-size:11.5px;color:var(--sub);padding:5px 0}
+.sign-row .av{width:24px;height:24px;border-radius:50%;background:#e9eff6;color:var(--pri);display:grid;place-items:center;font-size:11px;font-weight:600}
+.sign-row .sp{flex:1}
+.ref{background:#fbfcfe;border:1px solid var(--line);border-radius:9px;padding:9px 10px;margin-bottom:8px}
+.ref .hd{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin-bottom:4px}
+.ref p{margin:0;font-size:11.5px;color:var(--ink);line-height:1.6}
+.ref .use{margin-top:6px;font-size:10.5px;color:var(--pri);background:none;padding:0}
+.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(10px);background:#12202e;color:#fff;
+  font-size:12.5px;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;z-index:99;box-shadow:0 10px 30px rgba(8,16,26,.35)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== Pad 适配 ===== */
+@media (max-width:1080px){
+  .wb-grid,.case-grid,.rep-grid{grid-template-columns:1fr}
+  .room{grid-template-columns:110px 1fr 264px;height:calc(100vh - 146px)}
+  .stats{grid-template-columns:repeat(4,1fr)}
+  .up-grid{grid-template-columns:1fr}
+  .view{padding:12px 14px 22px}
+}
+@media (max-width:860px){
+  .room{grid-template-columns:1fr}
+  .room-left,.room-right{display:none}
+  .login-wrap{grid-template-columns:1fr}
+  .login-left{min-height:210px;padding:26px 24px}
+  .login-left .art{display:none}
+  .tagline h2{font-size:20px}
+  .stats{grid-template-columns:1fr 1fr}
+  .patient-strip{grid-template-columns:1fr 1fr}
+}
+
+/* ===== 增补：通知 / 工作台筛选 / 倍率档位 / 术语 / 会诊设置 ===== */
+.bell{position:relative;width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#fff;
+  display:grid;place-items:center;color:var(--sub)}
+.bell:hover{border-color:#c3cedb;color:var(--pri)}
+.bell svg{width:16px;height:16px}
+.bell .bdot{position:absolute;right:8px;top:7px;width:7px;height:7px;border-radius:50%;background:#c9453f;box-shadow:0 0 0 2px #fff}
+.notice{position:absolute;right:12px;top:52px;width:304px;background:#fff;border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 16px 36px rgba(16,34,54,.16);padding:8px;display:none;z-index:60}
+.notice.on{display:block}
+.notice h5{margin:4px 6px 8px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:600}
+.notice h5 button{font-size:11px;color:var(--pri)}
+.n-item{display:flex;gap:9px;padding:9px 8px;border-radius:9px;cursor:pointer}
+.n-item:hover{background:#f6f9fd}
+.n-item .nd{width:6px;height:6px;border-radius:50%;background:#c9453f;margin-top:6px;flex:none}
+.n-item.read{opacity:.6}
+.n-item.read .nd{background:#cbd6e2}
+.n-item b{display:block;font-size:12px;font-weight:600}
+.n-item span{display:block;font-size:11px;color:var(--muted);margin-top:1px;line-height:1.55}
+.wb-flag{position:absolute;left:10px;bottom:10px;background:linear-gradient(90deg,#c9453f,#e0574f);color:#fff;font-size:10px;
+  padding:2px 9px 2px 6px;border-radius:0 999px 999px 0;letter-spacing:.5px}
+.wb-flag.amber{background:linear-gradient(90deg,#c97a10,#dd9526)}
+.hide{display:none!important}
+.chip .cnt{margin-left:5px;font-size:10.5px;opacity:.72}
+.zoom-presets{position:absolute;right:12px;top:46px;display:flex;flex-direction:column;gap:4px;
+  background:rgba(18,26,36,.85);border:1px solid var(--dark-line);border-radius:9px;padding:4px}
+.zoom-presets button{width:46px;height:22px;border-radius:6px;font-size:10.5px;color:#b9c8d7}
+.zoom-presets button:hover{background:#22303d}
+.zoom-presets button.on{background:#2f81f7;color:#fff}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:9px;overflow:hidden;background:#fff}
+.seg button{height:34px;padding:0 14px;font-size:12.5px;color:var(--sub);border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--pri);color:#fff}
+.expert-pick{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.expert-pick .e{display:flex;align-items:center;gap:8px;padding:6px 11px 6px 8px;border:1px solid var(--line-2);
+  border-radius:999px;background:#fff;font-size:12px;color:var(--sub)}
+.expert-pick .e .av{width:22px;height:22px;border-radius:50%;background:#eaf2fb;color:var(--pri);display:grid;place-items:center;
+  font-size:11px;font-weight:600}
+.expert-pick .e.on{border-color:var(--pri);background:var(--pri-soft);color:var(--pri)}
+.expert-pick .e .ck{width:14px;height:14px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;
+  font-size:9px;color:transparent}
+.expert-pick .e.on .ck{background:var(--pri);border-color:var(--pri);color:#fff}
+.terms{display:flex;gap:6px;flex-wrap:wrap}
+.terms button{font-size:11px;padding:4px 9px;border-radius:999px;border:1px solid var(--line-2);background:#fbfcfe;color:var(--sub)}
+.terms button:hover{border-color:var(--pri);color:var(--pri);background:var(--pri-soft)}
+/* ===== 重构：鸿蒙式侧栏布局 + 8vp 栅格 ===== */
+:root{
+  --font:"HarmonyOS Sans SC","HarmonyOS Sans","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --pri:#0A59F7; --pri-d:#0847C4; --pri-soft:#EAF1FF;
+  --bg:#F1F3F5; --line:#E7EAEE; --line-2:#DCE0E5;
+  --radius:16px;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.05);
+}
+body{font-size:14px}
+.btn{border-radius:12px}
+.btn.pri{background:#0A59F7;border-color:#0A59F7;box-shadow:0 4px 16px rgba(10,89,247,.22)}
+.btn.pri:hover{background:#0847C4;filter:none}
+.inp2,.ta,.field .inp{border-radius:12px}
+.chip{height:32px}
+.login-btn,.mic{background:linear-gradient(180deg,#2C7DF7,#0A59F7)}
+.brand .mark{background:linear-gradient(140deg,#2C7DF7,#0A59F7);box-shadow:0 4px 12px rgba(10,89,247,.28)}
+
+.shell{display:grid;grid-template-columns:236px 1fr;min-height:100vh;background:var(--bg)}
+.shell.login{display:block}
+.side{position:sticky;top:0;height:100vh;background:#fff;border-right:1px solid var(--line);
+  padding:20px 14px 16px;display:flex;flex-direction:column;gap:14px}
+.side-brand{display:flex;align-items:center;gap:10px;padding:2px 8px 10px}
+.side-brand .mark{width:36px;height:36px;border-radius:12px;background:linear-gradient(140deg,#2C7DF7,#0A59F7);
+  display:grid;place-items:center;box-shadow:0 4px 12px rgba(10,89,247,.26)}
+.side-brand .mark svg{width:20px;height:20px}
+.side-brand b{display:block;font-size:15px;letter-spacing:.4px}
+.side-brand span{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+.nav-group-label{font-size:11px;color:var(--muted);padding:0 12px 2px;letter-spacing:.6px}
+.nav-list{display:flex;flex-direction:column;gap:4px}
+.nav-btn{display:flex;align-items:center;gap:10px;height:46px;padding:0 12px;border-radius:13px;
+  font-size:13.5px;color:var(--sub);width:100%;text-align:left}
+.nav-btn svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-btn:hover{background:#F5F7FA}
+.nav-btn.active{background:var(--pri-soft);color:var(--pri);font-weight:600}
+.side-card{margin-top:auto;background:#F7F9FB;border:1px solid var(--line);border-radius:14px;padding:12px}
+.side-card b{font-size:11px;color:var(--muted);font-weight:500}
+.side-card .row{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--sub);margin-top:8px}
+.side-card .dot{width:7px;height:7px;border-radius:50%;background:#12B886;box-shadow:0 0 0 3px rgba(18,184,134,.14)}
+.side-user{display:flex;align-items:center;gap:10px;padding:8px 8px 2px}
+.side-user .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(140deg,#3F8EE0,#1A5FA8);
+  color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600}
+.side-user b{display:block;font-size:12.5px}
+.side-user span{font-size:10.5px;color:var(--muted)}
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{height:58px;padding:0 20px;gap:12px;background:rgba(255,255,255,.94)}
+.crumb{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}
+.crumb b{color:var(--ink);font-weight:600}
+.crumb i{font-style:normal;color:#C7CDD4}
+.view{max-width:1180px;padding:20px 24px 30px}
+.tabbar{display:none}
+.shell.login .side{display:none}
+.shell.login .view{padding:0;max-width:none}
+.shell.login #v-login,.shell.login .login-wrap{width:100%}
+.filters{flex-wrap:wrap}
+.filters .search{min-width:220px;flex:0 1 300px}
+.nav-badge{margin-left:auto;min-width:18px;height:18px;border-radius:999px;background:#EAF1FF;color:#0A59F7;
+  font-size:10.5px;display:grid;place-items:center;padding:0 5px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+/* ===== 申请 · 派单 · 管理中心 ===== */
+.apply-grid,.dispatch-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.admin-grid{display:grid;grid-template-columns:1fr;gap:14px}
+.admin-grid .card.panel{display:none}
+.admin-grid .card.panel.on{display:block}
+.adm-pick{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub);margin-left:4px}
+.adm-pick .wrap{position:relative}
+.adm-pick select{height:32px;padding:0 30px 0 11px;border:1px solid var(--line-2);border-radius:8px;background:#fff;
+  font-family:inherit;font-size:12.5px;color:var(--ink);appearance:none;-webkit-appearance:none;cursor:pointer}
+.adm-pick .wrap:after{content:"";position:absolute;right:11px;top:50%;width:6px;height:6px;pointer-events:none;
+  border-right:1.5px solid #8a94a6;border-bottom:1.5px solid #8a94a6;transform:translateY(-70%) rotate(45deg)}
+.case-pick{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.cp{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line-2);border-radius:12px;background:#fff;text-align:left}
+.cp.on{border-color:var(--pri);background:var(--pri-soft)}
+.cp .av{width:30px;height:30px;border-radius:50%;background:#EAF1FF;color:#0A59F7;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
+.cp b{display:block;font-size:12.5px}
+.cp div span{font-size:11px;color:var(--muted)}
+.cp-tag{margin-left:auto;font-size:10.5px;color:#b4312b;background:#fdecea;border-radius:999px;padding:2px 8px;flex:none}
+.cp-tag.gray{color:#6b7788;background:#f2f5f9}
+.cbx{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:5px;border:1px solid var(--line-2);background:#fff;font-size:10px;color:transparent}
+.cbx.on{background:#0A59F7;border-color:#0A59F7;color:#fff}
+.cbx.on:after{content:"✓"}
+.rule-box{background:#F7F9FB;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.rb-row{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--sub);padding:4px 0}
+.rb-row b{color:var(--ink);font-weight:500;text-align:right}
+.exp-pick{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.ep{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid var(--line-2);border-radius:12px;background:#fff;text-align:left}
+.ep.on{border-color:var(--pri);background:var(--pri-soft)}
+.ep.full{opacity:.6;background:#F7F9FB}
+.ep .av{width:26px;height:26px;border-radius:50%;background:#EAF1FF;color:#0A59F7;display:grid;place-items:center;font-size:11.5px;font-weight:600;flex:none}
+.ep b{display:block;font-size:12.5px}
+.ep span{font-size:11px;color:var(--muted)}
+.ep .ck{margin-left:auto;font-size:12px;color:#0A59F7}
+.ep.full .ck{color:#b4312b}
+.used{font-size:11.5px;color:#0f8a6b}
+.used.full{color:#b4312b;font-weight:600}
+.dq{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.dq-item{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff}
+.dq-item.on{border-color:#0A59F7;box-shadow:0 0 0 3px rgba(10,89,247,.08)}
+.dq-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dq-hd b{font-size:12.5px}
+.dq-meta{font-size:11px;color:var(--muted);margin-top:5px}
+.dq-ft{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--muted)}
+.road-row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+.road-row .rl{color:var(--sub);flex:none}
+.road-row .rv{color:var(--ink);text-align:right}
+.road-row:last-of-type{border-bottom:0}
+.audit-list{display:flex;flex-direction:column}
+.ad{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.ad .t{font-size:11px;color:var(--muted);min-width:56px;flex:none}
+.ad b{font-size:12.5px;display:block;font-weight:500}
+.ad span{font-size:11px;color:var(--muted)}
+.muted{color:var(--muted)}
+/* ===== AI 助手 / 质控 / 检索 ===== */
+.ai-row{display:flex;gap:8px;margin:2px 0 10px}
+.q-item{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:12px}
+.q-item p{margin:0;flex:1;line-height:1.65}
+.q-item button{flex:none;font-size:11.5px;color:var(--pri);border:1px solid var(--line-2);border-radius:8px;padding:2px 8px;background:#fff}
+.q-item:last-of-type{border-bottom:0}
+.tagw{flex:none;font-size:10.5px;padding:1px 6px;border-radius:6px;background:#fdecea;color:#b4312b}
+.tagw.amber{background:#fff4e0;color:#c77700}
+.tagw.blue{background:#eaf1ff;color:#0A59F7}
+.ai-search{display:flex;gap:8px;margin-top:6px}
+.ai-hits{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.hit{padding:7px 9px;background:#F7F9FB;border:1px solid var(--line);border-radius:10px}
+.hit b{display:block;font-size:12px;font-weight:500}
+.hit span{color:var(--muted);font-size:11px}
+.ai-flag{margin-left:auto;font-size:10.5px;color:var(--muted);flex:none}
+@media (max-width:1100px){.apply-grid,.dispatch-grid,.admin-grid{grid-template-columns:1fr}}
+.slide-card .site{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slide-card .meta{white-space:normal;line-height:1.5;color:#6b7788}
+.slide-card .p b{font-size:14px}
+.slide-card .cfoot{gap:8px}
+.slide-card .cfoot .btn{font-size:12px;padding:0 8px}
+@media (max-width:1000px){
+  .shell{grid-template-columns:74px 1fr}
+  .side{padding:16px 9px;gap:10px}
+  .side-brand{justify-content:center;padding:0 0 6px}
+  .side-brand b,.side-brand span{display:none}
+  .nav-group-label{display:none}
+  .nav-btn{justify-content:center;padding:0;height:48px;position:relative}
+  .nav-btn .nl{display:none}
+  .nav-btn .nav-badge{position:absolute;top:3px;right:4px;min-width:14px;height:14px;font-size:9px;padding:0 3px}
+  .side-card{display:none}
+  .side-user{justify-content:center;padding:6px 0 2px}
+  .side-user > div{display:none}
+  .view{padding:14px 16px 24px}
+}
+.stp{display:flex;align-items:center;gap:6px;margin:11px 0 13px;flex-wrap:wrap}
+.stp .s{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfcfe;font-size:12px;color:var(--sub)}
+.stp .s.done{border-color:#c6e7dd;background:#f2fbf8;color:#0f8a6b}
+.stp .s .n{width:16px;height:16px;border-radius:50%;background:#e8eef6;display:grid;place-items:center;font-size:10px;color:#5b6a7a}
+.stp .s.done .n{background:#d7efe9;color:#0f8a6b}
+.stp .line{flex:1;min-width:10px;height:1px;background:var(--line-2)}
+.meter{display:flex;align-items:center;gap:9px;font-size:11px;color:var(--muted)}
+.meter .bar{flex:1;height:7px;border-radius:999px;background:#eef2f7;overflow:hidden}
+.meter .bar i{display:block;height:7px;background:linear-gradient(90deg,#0A59F7,#4d8dff)}
+.bars{display:flex;align-items:flex-end;gap:12px;height:96px;padding:6px 2px 0}
+.bars>div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
+.bars .b{width:100%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#bcd3fb,#e9f0fe)}
+.bars .l{font-size:10.5px;color:var(--muted)}
+
+/* 追加：侧栏可滚动 + 专家卡片 */
+.nav-list{flex:1 1 auto;min-height:0;overflow-y:auto;gap:3px;padding-right:2px}
+.nav-list::-webkit-scrollbar{width:0}
+.nav-btn{height:43px;font-size:13px}
+.exp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.exp-card{border:1px solid var(--line);border-radius:14px;padding:12px 13px;background:#fff}
+.exp-top{display:flex;gap:10px;align-items:center}
+.exp-av{width:38px;height:38px;border-radius:50%;color:#fff;display:grid;place-items:center;font-size:14px;font-weight:600;flex:none}
+.exp-top b{display:block;font-size:13.5px}
+.exp-top span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.exp-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.exp-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:11px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+.pill{white-space:nowrap}
+.btn{white-space:nowrap}
+.on-dot{width:6px;height:6px;border-radius:50%;background:#12B886;display:inline-block;margin-right:4px}
+</style>
+</head>
+<body>
+
+<div class="shell" id="shell">
+<aside class="side" id="side">
+  <div class="side-brand">
+    <div class="mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round">
+        <circle cx="12" cy="12" r="7.2"></circle><path d="M12 4.8v3.2M12 16v3.2M4.8 12h3.2M16 12h3.2"></path>
+      </svg>
+    </div>
+    <div><b>云镜</b><span>远程病理会诊云</span></div>
+  </div>
+  <div class="nav-group-label">工 作 区</div>
+  <nav class="nav-list" id="navList">
+    <button class="nav-btn active" data-nav="workbench">
+      <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="2"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="2"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="2"></rect></svg><span class="nl">工作台</span>
+    </button>
+    <button class="nav-btn" data-nav="case">
+      <svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 20.5V5A1.5 1.5 0 0 1 6.5 3.5z"></path><path d="M14 3.5V8h4M8.5 12h7M8.5 16h5"></path></svg><span class="nl">病例</span>
+    </button>
+    <button class="nav-btn" data-nav="specimen">
+      <svg viewBox="0 0 24 24"><path d="M4 6v3M2.5 7.5h3M20 15v3M18.5 16.5h3"></path><rect x="7" y="4" width="10" height="16" rx="2"></rect><path d="M10 8v2M10 12v2M10 16v1M14 8v2M14 12v2"></path></svg><span class="nl">标本</span>
+    </button>
+    <button class="nav-btn" data-nav="consult">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"></circle><path d="M3.5 20v-1.6A4.4 4.4 0 0 1 8 14h2a4.4 4.4 0 0 1 4.5 4.4V20"></path><path d="M16 5.4a3 3 0 0 1 0 5.6M17.5 14.2a4 4 0 0 1 3 3.8V20"></path></svg><span class="nl">会诊</span><span class="nav-badge">3</span>
+    </button>
+    <button class="nav-btn" data-nav="apply">
+      <svg viewBox="0 0 24 24"><path d="M7 3.5h10A1.5 1.5 0 0 1 18.5 5v15A1.5 1.5 0 0 1 17 21.5H7A1.5 1.5 0 0 1 5.5 20V5A1.5 1.5 0 0 1 7 3.5z"></path><path d="M12 8v6M9 11h6"></path></svg><span class="nl">申请会诊</span>
+    </button>
+    <button class="nav-btn" data-nav="report">
+      <svg viewBox="0 0 24 24"><path d="M5 20.5V5A1.5 1.5 0 0 1 6.5 3.5h7L18 7v13.5"></path><path d="M13 3.5V7h5M8.5 12h6M8.5 16h4"></path></svg><span class="nl">报告</span>
+    </button>
+    <button class="nav-btn" data-nav="qc">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5V13M9.3 19.5V8.5M14.7 19.5V11M20 19.5V5"></path><path d="M3 21.5h18"></path></svg><span class="nl">质控</span>
+    </button>
+    <button class="nav-btn" data-nav="archive">
+      <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="5" rx="1.5"></rect><path d="M5.5 9v9.5A1.5 1.5 0 0 0 7 20h10a1.5 1.5 0 0 0 1.5-1.5V9"></path><path d="M10 13h4"></path></svg><span class="nl">借还片</span><span class="nav-badge">6</span>
+    </button>
+    <button class="nav-btn" data-nav="logs">
+      <svg viewBox="0 0 24 24"><path d="M3.5 12h3l1.6-4 3 9 2.6-6 1.8 3h5"></path><path d="M4 20.5h16"></path></svg><span class="nl">接口日志</span>
+    </button>
+    <button class="nav-btn" data-nav="experts">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M3.8 20v-1.4A4.2 4.2 0 0 1 8 14.4h2A4.2 4.2 0 0 1 14.2 18.6V20"></path><path d="M17 5.6a3 3 0 0 1 0 5M18.2 14.2a4 4 0 0 1 2.8 3.8V20"></path></svg><span class="nl">专家库</span>
+    </button>
+    <button class="nav-btn" data-nav="dispatch">
+      <svg viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h10"></path><circle cx="18" cy="17.5" r="2.2"></circle></svg><span class="nl">派单台</span><span class="nav-badge">2</span>
+    </button>
+    <button class="nav-btn" data-nav="admin">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"></circle><circle cx="12" cy="12" r="3"></circle><path d="M12 2.5v2.5M12 19v2.5M2.5 12h2.5M19 12h2.5"></path></svg><span class="nl">管理中心</span>
+    </button>
+    <button class="nav-btn" data-nav="upload">
+      <svg viewBox="0 0 24 24"><path d="M12 16V4.5M7.5 9 12 4.5 16.5 9"></path><path d="M4.5 16v3a1.5 1.5 0 0 0 1.5 1.5h12A1.5 1.5 0 0 0 19.5 19v-3"></path></svg><span class="nl">上传切片</span>
+    </button>
+  </nav>
+  <div class="side-card">
+    <b>平台状态</b>
+    <div class="row"><span class="dot"></span>切片服务正常</div>
+    <div class="row" style="color:#98A2B3">Pad / 鸿蒙平板自适应</div>
+  </div>
+  <div class="side-user">
+    <div class="av">张</div>
+    <div><b>张明远</b><span>主任医师 · 会诊专家</span></div>
+  </div>
+</aside>
+
+<div class="main" id="main">
+<!-- ===== 顶栏 ===== -->
+<header class="topbar" id="topbar">
+  <div class="crumb"><span>云镜</span><i>/</i><b id="crumb">工作台</b></div>
+  <div class="spacer"></div>
+  <div class="sync-pill"><span class="dot"></span><span>切片视图已同步</span></div>
+  <button class="bell" id="bellBtn" title="消息通知">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <path d="M18 8.6a6 6 0 0 0-12 0c0 6-2.4 7.6-2.4 7.6h16.8S18 14.6 18 8.6z"></path>
+      <path d="M13.7 20a2 2 0 0 1-3.4 0"></path>
+    </svg>
+    <span class="bdot" id="bellDot"></span>
+  </button>
+  <div class="notice" id="noticePanel">
+    <h5>消息通知 <button id="readAll">全部已读</button></h5>
+    <div class="n-item" data-go="consult"><span class="nd"></span><div><b>新的会诊邀请</b><span>李慧邀请您参与 P2026-1175 甲状腺结节会诊 · 10 分钟前</span></div></div>
+    <div class="n-item" data-go="upload"><span class="nd"></span><div><b>切片上传完成</b><span>云溪县人民医院上传 P2026-1182_03 IHC 切片已完成转码 · 1 小时前</span></div></div>
+    <div class="n-item read" data-go="report"><span class="nd"></span><div><b>报告待签发</b><span>P2026-1152 报告已汇总，等待您签发 · 昨天</span></div></div>
+  </div>
+  <div class="user">
+    <div class="av">张</div>
+    <div class="who"><b>张明远</b><span>主任医师 · 专家</span></div>
+  </div>
+</header>
+
+<!-- ===== 标签栏 ===== -->
+<nav class="tabbar" id="tabbar">
+  <button data-go="workbench" class="active">工作台</button>
+  <button data-go="case">病例</button>
+  <button data-go="consult">会诊</button>
+  <button data-go="apply">申请会诊</button>
+  <button data-go="dispatch">派单台</button>
+  <button data-go="report">报告</button>
+  <button data-go="upload">上传切片</button>
+  <div class="kick"><span>Pad 横屏 1024 × 768 自适应</span></div>
+</nav>
+
+<!-- ============================================================
+     视图：登录
+============================================================ -->
+<section class="view" id="v-login">
+  <div class="login-wrap">
+    <div class="login-left">
+      <div class="brand">
+        <div class="mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="7.2"></circle><path d="M12 4.8v3.2M12 16v3.2M4.8 12h3.2M16 12h3.2"></path>
+          </svg>
+        </div>
+        <div class="name">云镜 <i>·</i> 远程病理会诊平台</div>
+        <div class="tag">界面原型</div>
+      </div>
+      <div class="art"><div class="zoom"></div></div>
+      <div class="tagline">
+        <h2>把显微镜下的<br>共同视野，搬到线上</h2>
+        <p>基层医院扫描切片上传，多位病理专家同屏阅片、实时通话，<br>一人操作、全员跟随，最终在线签发会诊报告。</p>
+        <div class="dots">
+          <div><b>1 人</b>主控操作，全员同步</div>
+          <div><b>3 步</b>上传 · 会诊 · 出报告</div>
+          <div><b>Pad</b>网页即开即用</div>
+        </div>
+      </div>
+    </div>
+    <div class="login-right">
+      <div class="login-box">
+        <h3>登录工作台</h3>
+        <div class="hint">请使用平台开通的账号登录，账号与所属医院、执业信息绑定。</div>
+        <div class="field">
+          <label>手机号 / 工号</label>
+          <div class="inp">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="6" y="2.5" width="12" height="19" rx="2.4"></rect><path d="M10 19h4"></path></svg>
+            <input value="138****6621" aria-label="账号">
+          </div>
+        </div>
+        <div class="field">
+          <label>密码</label>
+          <div class="inp">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4.5" y="10" width="15" height="10" rx="2.2"></rect><path d="M8 10V7.2a4 4 0 0 1 8 0V10"></path></svg>
+            <input type="password" value="12345678" aria-label="密码">
+          </div>
+        </div>
+        <div class="field">
+          <label>登录身份</label>
+          <div class="inp sel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.9 20c0-3.9 3.2-6.1 7.1-6.1s7.1 2.2 7.1 6.1"></path></svg>
+            <select id="loginRole" aria-label="登录身份">
+              <option>专家 · 阅片、参会、出报告</option>
+              <option>医院管理员 · 发起会诊、指定专家</option>
+              <option>平台处置专员 · 派单、改派、协调</option>
+              <option>医院用户 · 建病例、上传切片</option>
+            </select>
+          </div>
+        </div>
+        <button class="login-btn" data-go="workbench">登 录</button>
+        <div class="login-foot"><span>忘记密码请联系平台管理员</span><span>v1.0.0</span></div>
+        <div class="login-note"><b>说明</b> 账号由管理员开通，需绑定医院与执业信息；患者信息仅在本平台内流转。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     视图：工作台
+============================================================ -->
+<section class="view on" id="v-workbench">
+  <div class="page-head">
+    <h1>待我会诊</h1>
+    <div class="desc">共 6 例待处理，其中 1 例会诊进行中</div>
+    <div class="spacer"></div>
+    <button class="btn" data-go="upload">+ 新建病例</button>
+  </div>
+
+  <div class="stats">
+    <div class="card stat"><span class="lab">在办病例</span><span class="num a">6<small>例</small></span></div>
+    <div class="card stat"><span class="lab">进行中会诊</span><span class="num b">1<small>场</small></span></div>
+    <div class="card stat"><span class="lab">待我签发报告</span><span class="num c">3<small>份</small></span></div>
+    <div class="card stat"><span class="lab">本周已完成</span><span class="num d">12<small>例</small></span></div>
+  </div>
+
+  <div class="wb-grid">
+    <div>
+      <div class="filters" id="wbChips">
+        <button class="chip on" data-filter="all">全部<span class="cnt">6</span></button>
+        <button class="chip" data-filter="wait">待会诊<span class="cnt">3</span></button>
+        <button class="chip" data-filter="live">会诊中<span class="cnt">1</span></button>
+        <button class="chip" data-filter="sign">待签发<span class="cnt">1</span></button>
+        <button class="chip" data-filter="done">已出报告<span class="cnt">1</span></button>
+        <div class="search">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5L21 21"></path></svg>
+          <input id="wbSearch" placeholder="搜索患者姓名 / 病理号 / 送检医院">
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card slide-card" data-state="live" data-kw="王 P2026-1182 云溪县人民医院 胃窦黏膜 HE">
+          <div class="thumb"><span class="wb-flag">新</span><canvas class="tissue" data-seed="21"></canvas><span class="type">HE · 胃窦黏膜</span><span class="pill live state">会诊中</span><span class="count">3 张切片</span></div>
+          <div class="cbody">
+            <div class="p"><b>王**</b><span class="sex">女 · 52 岁</span></div>
+            <div class="site">云溪县人民医院 · 胃窦黏膜活检</div>
+            <div class="meta">病理号 P2026-1182 · 12-01 · 剩余 2 天</div>
+          </div>
+          <div class="cfoot"><button class="btn sm" data-go="case">病例详情</button><button class="btn sm pri" data-go="consult">加入会诊</button></div>
+        </div>
+
+        <div class="card slide-card" data-state="wait" data-kw="李 P2026-1175 青川县人民医院 甲状腺 HE">
+          <div class="thumb"><span class="wb-flag amber">加急</span><canvas class="tissue" data-seed="34"></canvas><span class="type">HE · 甲状腺</span><span class="pill wait state">待会诊</span><span class="count">2 张切片</span></div>
+          <div class="cbody">
+            <div class="p"><b>李**</b><span class="sex">男 · 43 岁</span></div>
+            <div class="site">青川县人民医院 · 甲状腺左叶结节</div>
+            <div class="meta">病理号 P2026-1175 · 11-30 · 加急 剩 6 小时</div>
+          </div>
+          <div class="cfoot"><button class="btn sm" data-go="case">病例详情</button><button class="btn sm pri" data-go="consult">开始阅片</button></div>
+        </div>
+
+        <div class="card slide-card" data-state="wait" data-kw="陈 P2026-1168 云溪县人民医院 右乳肿块 IHC">
+          <div class="thumb"><canvas class="tissue" data-seed="47"></canvas><span class="type">IHC · 乳腺</span><span class="pill wait state">待会诊</span><span class="count">4 张切片</span></div>
+          <div class="cbody">
+            <div class="p"><b>陈**</b><span class="sex">女 · 38 岁</span></div>
+            <div class="site">云溪县人民医院 · 右乳肿块</div>
+            <div class="meta">病理号 P2026-1168 · 11-30 · 剩余 2 天</div>
+          </div>
+          <div class="cfoot"><button class="btn sm" data-go="case">病例详情</button><button class="btn sm pri" data-go="consult">开始阅片</button></div>
+        </div>
+
+        <div class="card slide-card" data-state="sign" data-kw="周 P2026-1152 青川县人民医院 右肺上叶 HE">
+          <div class="thumb"><canvas class="tissue" data-seed="58"></canvas><span class="type">HE · 肺</span><span class="pill sign state">待签发</span><span class="count">3 张切片</span></div>
+          <div class="cbody">
+            <div class="p"><b>周**</b><span class="sex">男 · 61 岁</span></div>
+            <div class="site">青川县人民医院 · 右肺上叶占位</div>
+            <div class="meta">病理号 P2026-1152 · 11-28 · 待签发 剩 1 天</div>
+          </div>
+          <div class="cfoot"><button class="btn sm" data-go="case">病例详情</button><button class="btn sm pri" data-go="report">填写报告</button></div>
+        </div>
+
+        <div class="card slide-card" data-state="wait" data-kw="赵 P2026-1140 宁河县人民医院 子宫内膜 HE">
+          <div class="thumb"><canvas class="tissue" data-seed="69"></canvas><span class="type">HE · 子宫内膜</span><span class="pill wait state">待会诊</span><span class="count">1 张切片</span></div>
+          <div class="cbody">
+            <div class="p"><b>赵**</b><span class="sex">女 · 47 岁</span></div>
+            <div class="site">宁河县人民医院 · 子宫内膜样组织</div>
+            <div class="meta">病理号 P2026-1140 · 11-27 · 剩余 3 天</div>
+          </div>
+          <div class="cfoot"><button class="btn sm" data-go="case">病例详情</button><button class="btn sm pri" data-go="consult">开始阅片</button></div>
+        </div>
+
+        <div class="card slide-card" data-state="done" data-kw="吴 P2026-1128 云溪县人民医院 淋巴结 IHC">
+          <div class="thumb"><canvas class="tissue" data-seed="83"></canvas><span class="type">IHC · 淋巴结</span><span class="pill done state">已出报告</span><span class="count">2 张切片</span></div>
+          <div class="cbody">
+            <div class="p"><b>吴**</b><span class="sex">女 · 55 岁</span></div>
+            <div class="site">云溪县人民医院 · 左腋窝淋巴结</div>
+            <div class="meta">病理号 P2026-1128 · 11-26 · 已完成</div>
+          </div>
+          <div class="cfoot"><button class="btn sm" data-go="case">病例详情</button><button class="btn sm" data-go="report">查看报告</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card aside-card">
+        <h4>今日会诊日程</h4>
+        <div class="sch"><div class="t">09:30</div><div class="d"><b>P2026-1182 胃窦黏膜</b><span>3 位专家 · 张明远主持</span></div><button class="join" data-go="consult">进入</button></div>
+        <div class="sch"><div class="t">14:00</div><div class="d"><b>P2026-1175 甲状腺结节</b><span>2 位专家 · 待确认</span></div><button class="join">查看</button></div>
+        <div class="sch"><div class="t">16:30</div><div class="d"><b>P2026-1168 右乳肿块</b><span>4 张切片 · 已预约</span></div><button class="join">查看</button></div>
+      </div>
+      <div class="card aside-card">
+        <h4>快捷操作</h4>
+        <div class="quick">
+          <a href="#workbench" data-go="upload"><span class="ico">+</span><span>新建病例</span></a>
+          <a href="#apply" data-go="apply"><span class="ico">◎</span><span>申请会诊</span></a>
+          <a href="#report" data-go="report"><span class="ico">✎</span><span>写诊断报告</span></a>
+          <a href="#case" data-go="case"><span class="ico">▤</span><span>病例档案</span></a>
+        </div>
+      </div>
+      <div class="card aside-card">
+        <h4>会诊提示</h4>
+        <div class="mini-note" style="line-height:1.8">进入会诊后由主持人默认持有切片主控权；需要亲自操作时点「申请控制权」，同一时间仅一人可操作，其余人视图自动跟随。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     视图：标本与切片
+============================================================ -->
+<section class="view" id="v-specimen">
+  <div class="page-head">
+    <h1>标本与切片</h1>
+    <div class="desc">今日核收 4 例 · 待取材 2 例 · 待切片 1 例</div>
+    <div class="spacer"></div>
+    <button class="btn">打印条码</button>
+    <button class="btn pri">扫描核收</button>
+  </div>
+
+  <div class="card" style="padding:11px 13px;margin-bottom:13px;display:flex;gap:9px;align-items:center;flex-wrap:wrap">
+    <input class="inp2" style="width:250px" placeholder="扫描或输入标本条码 / 病理号">
+    <button class="btn sm">核收</button>
+    <span class="mini-note">拒收原因：</span>
+    <span class="chip" style="height:24px;font-size:11px">标本量不足</span>
+    <span class="chip" style="height:24px;font-size:11px">容器错误</span>
+    <span class="chip" style="height:24px;font-size:11px">信息不符</span>
+    <span class="chip" style="height:24px;font-size:11px">固定不当</span>
+    <span class="chip" style="height:24px;font-size:11px">标本干燥</span>
+    <span class="chip" style="height:24px;font-size:11px">未贴条码</span>
+  </div>
+
+  <div class="card panel" style="margin-bottom:13px">
+    <h4>标本流转 <span class="mini-note" style="font-weight:400">三级实体：标本 → 蜡块 → 玻片，条码贯穿</span></h4>
+    <table class="slides-tbl">
+      <thead><tr><th>标本号</th><th>病理号</th><th>患者</th><th>部位 / 类型</th><th>接收时间</th><th>状态</th><th style="text-align:right">操作</th></tr></thead>
+      <tbody>
+        <tr><td><b>S26-0412</b></td><td>P2026-1182</td><td>王** · 女 52</td><td>胃窦黏膜 · 活检</td><td>今日 08:42</td><td><span class="pill live">已核收</span></td><td style="text-align:right"><button class="btn sm ghost" data-go="case">查看</button></td></tr>
+        <tr><td><b>S26-0413</b></td><td>P2026-1175</td><td>李** · 男 43</td><td>甲状腺左叶 · 切除</td><td>今日 09:05</td><td><span class="pill wait">待取材</span></td><td style="text-align:right"><button class="btn sm ghost" data-go="case">查看</button></td></tr>
+        <tr><td><b>S26-0414</b></td><td>P2026-1188</td><td>孙** · 女 36</td><td>宫颈 · 活检</td><td>今日 09:31</td><td><span class="pill" style="background:#fdecea;color:#b4312b">已拒收</span></td><td style="text-align:right"><button class="btn sm ghost">原因</button></td></tr>
+        <tr><td><b>S26-0415</b></td><td>P2026-1189</td><td>何** · 男 58</td><td>右肺上叶 · 穿刺</td><td>今日 10:02</td><td><span class="pill wait">待取材</span></td><td style="text-align:right"><button class="btn sm ghost" data-go="case">查看</button></td></tr>
+        <tr><td><b>S26-0408</b></td><td>P2026-1168</td><td>陈** · 女 38</td><td>右乳肿块 · 切除</td><td>昨日 16:20</td><td><span class="pill done">已出片</span></td><td style="text-align:right"><button class="btn sm ghost" data-go="consult">阅片</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card panel">
+    <h4>技术室核对 <span class="mini-note" style="font-weight:400">P2026-1182 · 取材 3 块 · 切片 3 张</span></h4>
+    <div class="stp">
+      <span class="s done"><span class="n">✓</span>取材 · A1-A3</span><span class="line"></span>
+      <span class="s done"><span class="n">✓</span>包埋 · 蜡块 3</span><span class="line"></span>
+      <span class="s done"><span class="n">✓</span>切片 · 片号 3</span><span class="line"></span>
+      <span class="s done"><span class="n">✓</span>染色 · HE 2 / IHC 1</span>
+    </div>
+    <table class="slides-tbl">
+      <thead><tr><th>蜡块 / 片号</th><th>类型</th><th>核对</th><th>切片质量</th><th>扫描</th><th style="text-align:right">操作</th></tr></thead>
+      <tbody>
+        <tr><td><b>A1 · 01</b></td><td><span class="pill he">HE</span></td><td><span class="pill done">已核对</span></td><td>优 · 厚薄均匀</td><td>40× · 已生成</td><td style="text-align:right"><button class="btn sm ghost">重切</button></td></tr>
+        <tr><td><b>A2 · 02</b></td><td><span class="pill he">HE</span></td><td><span class="pill done">已核对</span></td><td>良 · 轻度折叠</td><td>40× · 已生成</td><td style="text-align:right"><button class="btn sm ghost">重切</button></td></tr>
+        <tr><td><b>A3 · 03</b></td><td><span class="pill ihc">IHC</span></td><td><span class="pill wait">待核对</span></td><td>—</td><td>20× · 待扫描</td><td style="text-align:right"><button class="btn sm ghost">深切</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================
+     视图：质控与报表
+============================================================ -->
+<section class="view" id="v-qc">
+  <div class="page-head">
+    <h1>质控与报表</h1>
+    <div class="desc">本月 · 6 项时效指标 · 数据截至今日 10:00</div>
+    <div class="spacer"></div>
+    <button class="btn">导出报表</button>
+  </div>
+
+  <div class="stats">
+    <div class="card stat"><span class="lab">常规报告及时率</span><span class="num a">96<small>%</small></span></div>
+    <div class="card stat"><span class="lab">冰冻 30 分钟达标</span><span class="num b">92<small>%</small></span></div>
+    <div class="card stat"><span class="lab">双签完成率</span><span class="num c">100<small>%</small></span></div>
+    <div class="card stat"><span class="lab">会诊响应中位数</span><span class="num d">4.2<small>h</small></span></div>
+  </div>
+
+  <div class="case-grid">
+    <div>
+      <div class="card panel" style="margin-bottom:13px">
+        <h4>时效与质量指标</h4>
+        <table class="slides-tbl">
+          <thead><tr><th style="width:26%">指标</th><th>口径</th><th style="width:18%">本期</th><th style="width:16%">目标</th></tr></thead>
+          <tbody>
+            <tr><td>标本接收及时</td><td>接收时间距采集 ≤ 30 分钟</td><td>98.2%</td><td>≥95%</td></tr>
+            <tr><td>常规报告及时</td><td>小标本 3 个工作日、其他 5 个工作日</td><td>96.0%</td><td>≥95%</td></tr>
+            <tr><td>冰冻报告及时</td><td>以接收时间为起点 30 分钟内</td><td>92.0%</td><td>≥90%</td></tr>
+            <tr><td>双签完成</td><td>初诊 + 复审双签后签发</td><td>100%</td><td>100%</td></tr>
+            <tr><td>切片质量</td><td>厚薄、折叠、染色偏差抽检</td><td>优 88% / 良 11%</td><td>优 ≥85%</td></tr>
+            <tr><td>会诊响应</td><td>接单到首次阅片</td><td>中位 4.2 小时</td><td>≤6 小时</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card panel">
+        <h4>近 7 日报告量</h4>
+        <div class="bars">
+          <div><div class="b" style="height:49px"></div><span class="l">11-27</span></div>
+          <div><div class="b" style="height:65px"></div><span class="l">11-28</span></div>
+          <div><div class="b" style="height:42px"></div><span class="l">11-29</span></div>
+          <div><div class="b" style="height:28px"></div><span class="l">11-30</span></div>
+          <div><div class="b" style="height:71px"></div><span class="l">12-01</span></div>
+          <div><div class="b" style="height:84px"></div><span class="l">12-02</span></div>
+          <div><div class="b" style="height:59px"></div><span class="l">今日</span></div>
+        </div>
+        <div class="mini-note" style="margin-top:6px">最高 12-02：14 份；最低 11-30：5 份</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card aside-card">
+        <h4>待处理提醒</h4>
+        <div class="sch"><div class="t" style="color:#b4312b">超时</div><div class="d"><b>P2026-1152 待签发</b><span>已超 26 小时 · 常规 3 个工作日</span></div><button class="join" data-go="report">处理</button></div>
+        <div class="sch"><div class="t" style="color:#c77700">临界</div><div class="d"><b>P2026-1175 加急</b><span>剩 6 小时到期</span></div><button class="join" data-go="case">查看</button></div>
+        <div class="sch"><div class="t">提醒</div><div class="d"><b>P2026-1189 待取材</b><span>已等 2 小时 10 分</span></div><button class="join" data-go="specimen">处理</button></div>
+      </div>
+      <div class="card aside-card">
+        <h4>质控说明</h4>
+        <div class="mini-note" style="line-height:1.8">指标按 PATH-01~13 口径自动计算：三时间戳（采集、接收、报告）缺一不可签发；冰冻以接收时间为起点计时；超时同时提醒责任医师与平台运营。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     视图：玻片借还与归档
+============================================================ -->
+<section class="view" id="v-archive">
+  <div class="page-head">
+    <h1>玻片借还与归档</h1>
+    <div class="desc">在借 6 片 · 逾期 1 片 · 本月归档 214 片</div>
+    <div class="spacer"></div>
+    <button class="btn">归还登记</button>
+    <button class="btn pri">借片登记</button>
+  </div>
+
+  <div class="stats">
+    <div class="card stat"><span class="lab">当前在借</span><span class="num a">6<small>片</small></span></div>
+    <div class="card stat"><span class="lab">逾期未还</span><span class="num" style="color:#b4312b">1<small>片</small></span></div>
+    <div class="card stat"><span class="lab">本月借出</span><span class="num c">18<small>片</small></span></div>
+    <div class="card stat"><span class="lab">本年归档</span><span class="num d">2,184<small>片</small></span></div>
+  </div>
+
+  <div class="case-grid">
+    <div>
+      <div class="card panel" style="margin-bottom:13px">
+        <h4>在借记录 <span class="mini-note" style="font-weight:400">借片须扫描片号，归还须核对张数与破损</span></h4>
+        <table class="slides-tbl">
+          <thead><tr><th style="width:108px">片号</th><th style="width:84px">病例 · 部位</th><th style="width:88px">借用人 · 科室</th><th>借出 → 应还</th><th style="width:74px">状态</th><th style="width:54px;text-align:right">操作</th></tr></thead>
+          <tbody>
+            <tr><td style="white-space:nowrap"><b>P2026-1168-01</b></td><td>乳腺 · HE</td><td>刘敏 · 肿瘤内科</td><td>12-01 14:20 → 12-08</td><td><span class="pill live">在借</span></td><td style="text-align:right"><button class="btn sm ghost">归还</button></td></tr>
+            <tr><td style="white-space:nowrap"><b>P2026-1168-02</b></td><td>乳腺 · IHC</td><td>刘敏 · 肿瘤内科</td><td>12-01 14:20 → 12-08</td><td><span class="pill live">在借</span></td><td style="text-align:right"><button class="btn sm ghost">归还</button></td></tr>
+            <tr><td style="white-space:nowrap"><b>P2026-1152-03</b></td><td>肺 · HE</td><td>周涛 · 呼吸内科</td><td>11-24 09:10 → 12-01</td><td><span class="pill" style="background:#fdecea;color:#b4312b">逾期 2 天</span></td><td style="text-align:right"><button class="btn sm ghost">催还</button></td></tr>
+            <tr><td style="white-space:nowrap"><b>P2026-1175-01</b></td><td>甲状腺 · HE</td><td>李慧 · 病理科</td><td>12-02 16:40 → 12-09</td><td><span class="pill live">在借</span></td><td style="text-align:right"><button class="btn sm ghost">归还</button></td></tr>
+            <tr><td style="white-space:nowrap"><b>P2026-1175-04</b></td><td>甲状腺 · 冰冻</td><td>李慧 · 病理科</td><td>12-02 16:40 → 12-09</td><td><span class="pill live">在借</span></td><td style="text-align:right"><button class="btn sm ghost">归还</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card panel">
+        <h4>归档批次 <span class="mini-note" style="font-weight:400">按病理号段整批入柜，位置到排 / 层 / 盒</span></h4>
+        <table class="slides-tbl">
+          <thead><tr><th style="width:68px">批次</th><th style="width:126px">病理号范围</th><th style="width:42px">片数</th><th>存放位置</th><th style="width:46px">归档人</th><th style="width:72px">时间</th><th style="width:66px">状态</th></tr></thead>
+          <tbody>
+            <tr><td style="white-space:nowrap"><b>A26-1202</b></td><td>P2026-1141 ~ 1160</td><td>63</td><td>A 区 · 3 排 · 2 层 · 盒 12-18</td><td>王芳</td><td>12-02 17:30</td><td><span class="pill done">已归档</span></td></tr>
+            <tr><td style="white-space:nowrap"><b>A26-1203</b></td><td>P2026-1161 ~ 1182</td><td>58</td><td>A 区 · 3 排 · 3 层 · 盒 1-9</td><td>王芳</td><td>今日 09:15</td><td><span class="pill done">已归档</span></td></tr>
+            <tr><td style="white-space:nowrap"><b>A26-1204</b></td><td>P2026-1183 ~ 1190</td><td>31</td><td>待入柜</td><td>—</td><td>待归档</td><td><span class="pill wait">待入柜</span></td></tr>
+          </tbody>
+        </table>
+        <div class="stp">
+          <span class="s done"><span class="n">✓</span>清点张数</span><span class="line"></span>
+          <span class="s done"><span class="n">✓</span>核对病理号</span><span class="line"></span>
+          <span class="s"><span class="n">3</span>装盒贴标</span><span class="line"></span>
+          <span class="s"><span class="n">4</span>入柜登记</span>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card aside-card">
+        <h4>逾期与待办</h4>
+        <div class="sch"><div class="t" style="color:#b4312b">逾期</div><div class="d"><b>P2026-1152-03</b><span>周涛 · 已借 9 天，超期 2 天</span></div><button class="btn sm ghost">催还</button></div>
+        <div class="sch"><div class="t" style="color:#c77700">待入柜</div><div class="d"><b>A26-1204 · 31 片</b><span>今日 16:00 前完成装盒</span></div><button class="btn sm ghost">处理</button></div>
+        <div class="sch"><div class="t">待核对</div><div class="d"><b>P2026-1189-02</b><span>归还片数 2，系统登记 2</span></div><button class="btn sm ghost">核对</button></div>
+      </div>
+      <div class="card aside-card">
+        <h4>借还规则</h4>
+        <div class="mini-note" style="line-height:1.8">院内借片默认 7 天，可续借一次；片号与病理号绑定，借出即锁定，归还时逐片扫描销账；破损或丢失在借还记录里留痕，触发补片流程；原始切片不出院，院外会诊只调数字切片。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     视图：接口与设备日志
+============================================================ -->
+<section class="view" id="v-logs">
+  <div class="page-head">
+    <h1>接口与设备日志</h1>
+    <div class="desc">今日 1,842 条报文 · 失败 3 条 · 平均耗时 1.8s</div>
+    <div class="spacer"></div>
+    <button class="btn">导出日志</button>
+    <button class="btn pri">重试失败项</button>
+  </div>
+
+  <div class="stats">
+    <div class="card stat"><span class="lab">HIS 申请接收</span><span class="num a">1,206<small>条</small></span></div>
+    <div class="card stat"><span class="lab">仪器双向通讯</span><span class="num c">428<small>条</small></span></div>
+    <div class="card stat"><span class="lab">切片扫描任务</span><span class="num b">96<small>个</small></span></div>
+    <div class="card stat"><span class="lab">失败待处理</span><span class="num" style="color:#b4312b">3<small>条</small></span></div>
+  </div>
+
+  <div class="case-grid">
+    <div>
+      <div class="card" style="padding:11px 13px;margin-bottom:13px;display:flex;gap:9px;align-items:center;flex-wrap:wrap">
+        <input class="inp2" style="width:220px" placeholder="按病理号 / 报文号检索">
+        <span class="chip" style="height:24px;font-size:11px">全部方向</span>
+        <span class="chip" style="height:24px;font-size:11px">HIS / EMR</span>
+        <span class="chip" style="height:24px;font-size:11px">扫描仪</span>
+        <span class="chip" style="height:24px;font-size:11px">仅失败</span>
+        <button class="btn sm">查询</button>
+      </div>
+
+      <div class="card panel">
+        <h4>报文流水</h4>
+        <table class="slides-tbl">
+          <thead><tr><th style="width:70px">时间</th><th style="width:96px">方向</th><th style="width:146px">系统 / 设备</th><th style="width:100px">事件</th><th>关键字段</th><th style="width:64px">耗时</th><th style="width:88px">状态</th></tr></thead>
+          <tbody>
+            <tr><td>10:12:04</td><td>院内 → 平台</td><td>HIS · 云溪县人民医院</td><td>申请单接收</td><td>病理号、部位、临床诊断</td><td>0.9s</td><td><span class="pill done">成功</span></td></tr>
+            <tr><td>10:12:31</td><td>院内 → 平台</td><td>HIS · 云溪县人民医院</td><td>标本条码核收回传</td><td>标本号 S26-0412、接收时间</td><td>1.2s</td><td><span class="pill done">成功</span></td></tr>
+            <tr><td>10:14:08</td><td>设备 → 平台</td><td>扫描仪 XS-40 · 病理科</td><td>WSI 转码完成</td><td>片号 03、40×、2.1GB</td><td>6m 12s</td><td><span class="pill done">成功</span></td></tr>
+            <tr><td>10:15:47</td><td>平台 → 院内</td><td>EMR · 市一院</td><td>报告回传</td><td>报告 PDF、签发医师、版本 1</td><td>2.4s</td><td><span class="pill wait">待重试</span></td></tr>
+            <tr><td>10:16:02</td><td>设备 → 平台</td><td>包埋盒打号机 · 病理科</td><td>蜡块条码打印</td><td>蜡块 A1-A3、病理号</td><td>0.6s</td><td><span class="pill done">成功</span></td></tr>
+            <tr><td>10:17:20</td><td>院内 → 平台</td><td>LIS · 云溪县人民医院</td><td>医嘱状态变更</td><td>P2026-1182、状态=已出片</td><td>—</td><td><span class="pill" style="background:#fdecea;color:#b4312b">失败 · 超时</span></td></tr>
+          </tbody>
+        </table>
+        <div class="mini-note" style="margin-top:8px">报文原文、请求与响应体可按报文号展开；失败自动重试 2 次，仍失败转人工并通知接口责任人。</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card aside-card">
+        <h4>失败明细</h4>
+        <div class="sch"><div class="t" style="color:#b4312b">超时</div><div class="d"><b>LIS · 医嘱状态变更</b><span>P2026-1182 · 已重试 2 次</span></div><button class="btn sm ghost">重试</button></div>
+        <div class="sch"><div class="t" style="color:#c77700">字段缺失</div><div class="d"><b>EMR · 报告回传</b><span>缺签发医师编码</span></div><button class="btn sm ghost">补发</button></div>
+        <div class="sch"><div class="t" style="color:#c77700">校验未过</div><div class="d"><b>HIS · 申请单</b><span>P2026-1190 部位为空</span></div><button class="btn sm ghost">退回</button></div>
+      </div>
+      <div class="card aside-card">
+        <h4>设备状态</h4>
+        <div class="sch"><div class="t"><span class="on-dot"></span>在线</div><div class="d"><b>扫描仪 XS-40</b><span>今日扫描 96 片 · 队列 2</span></div></div>
+        <div class="sch"><div class="t"><span class="on-dot"></span>在线</div><div class="d"><b>包埋盒打号机</b><span>今日 42 个 · 墨量 78%</span></div></div>
+        <div class="sch"><div class="t" style="color:#c77700">空闲</div><div class="d"><b>染色机接口</b><span>上次通讯 09:41</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     视图：专家库
+============================================================ -->
+<section class="view" id="v-experts">
+  <div class="page-head">
+    <h1>专家库</h1>
+    <div class="desc">在册 46 人 · 在线 12 人 · 今日上限 5 例/人，满额退出分配池</div>
+    <div class="spacer"></div>
+    <button class="btn">资质审核</button>
+    <button class="btn pri">邀请专家</button>
+  </div>
+
+  <div class="card panel" style="margin-bottom:13px">
+    <h4>在线专家 <span class="mini-note" style="font-weight:400">按亚专科匹配，今日已接满 5 例自动退出分配池</span></h4>
+    <div class="exp-grid">
+      <div class="exp-card">
+        <div class="exp-top"><div class="exp-av" style="background:linear-gradient(140deg,#3F8EE0,#1A5FA8)">张</div><div><b>张明远</b><span>主任医师 · 市一院</span></div></div>
+        <div class="exp-meta"><span class="chip" style="height:22px;font-size:11px">乳腺</span><span class="chip" style="height:22px;font-size:11px">消化道</span></div>
+        <div class="exp-foot"><span><span class="on-dot"></span>在线</span><span>本月 23 例 · 4.1h</span></div>
+      </div>
+      <div class="exp-card">
+        <div class="exp-top"><div class="exp-av" style="background:linear-gradient(140deg,#48A38C,#1F7A63)">李</div><div><b>李慧</b><span>副主任医师 · 市一院</span></div></div>
+        <div class="exp-meta"><span class="chip" style="height:22px;font-size:11px">甲状腺</span><span class="chip" style="height:22px;font-size:11px">冰冻</span></div>
+        <div class="exp-foot"><span><span class="on-dot"></span>在线</span><span>本月 31 例 · 2.8h</span></div>
+      </div>
+      <div class="exp-card">
+        <div class="exp-top"><div class="exp-av" style="background:linear-gradient(140deg,#8A6FD1,#5B44A8)">陈</div><div><b>陈立</b><span>主任医师 · 省肿瘤医院</span></div></div>
+        <div class="exp-meta"><span class="chip" style="height:22px;font-size:11px">胸部</span><span class="chip" style="height:22px;font-size:11px">细胞学</span></div>
+        <div class="exp-foot"><span><span class="on-dot"></span>在线</span><span>本月 12 例 · 5.6h</span></div>
+      </div>
+      <div class="exp-card">
+        <div class="exp-top"><div class="exp-av" style="background:linear-gradient(140deg,#C97B4E,#96522C)">王</div><div><b>王芳</b><span>主治医师 · 云溪县人民医院</span></div></div>
+        <div class="exp-meta"><span class="chip" style="height:22px;font-size:11px">常规</span><span class="chip" style="height:22px;font-size:11px">技术室</span></div>
+        <div class="exp-foot"><span><span class="on-dot"></span>在线</span><span>本月 8 例 · 6.2h</span></div>
+      </div>
+      <div class="exp-card">
+        <div class="exp-top"><div class="exp-av" style="background:linear-gradient(140deg,#5B8CD6,#2E5FA3)">周</div><div><b>周涛</b><span>副主任医师 · 市二院</span></div></div>
+        <div class="exp-meta"><span class="chip" style="height:22px;font-size:11px">呼吸</span><span class="chip" style="height:22px;font-size:11px">感染</span></div>
+        <div class="exp-foot"><span style="color:#b4312b">离线 · 2 天</span><span>本月 6 例</span></div>
+      </div>
+      <div class="exp-card">
+        <div class="exp-top"><div class="exp-av" style="background:linear-gradient(140deg,#4E9DC0,#256F92)">赵</div><div><b>赵敏</b><span>主任医师 · 省人民医院</span></div></div>
+        <div class="exp-meta"><span class="chip" style="height:22px;font-size:11px">妇科</span><span class="chip" style="height:22px;font-size:11px">宫颈</span></div>
+        <div class="exp-foot"><span><span class="on-dot"></span>在线</span><span>本月 19 例 · 3.4h</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card panel">
+    <h4>资质与会诊量 <span class="mini-note" style="font-weight:400">执业证、会诊授权、亚专科方向三项齐全才可接单</span></h4>
+    <table class="slides-tbl">
+      <thead><tr><th>专家</th><th>执业机构</th><th>亚专科</th><th>资质</th><th>本月会诊</th><th>今日接诊</th><th>响应中位</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td><b>张明远</b></td><td>市一院 · 病理科</td><td>甲状腺 / 消化道</td><td><span class="pill done">三项齐全</span></td><td>23</td><td><span class="used">3 / 5</span></td><td>4.1h</td><td><span class="pill live">可接诊</span></td></tr>
+        <tr><td><b>李慧</b></td><td>市一院 · 病理科</td><td>甲状腺 / 冰冻</td><td><span class="pill done">三项齐全</span></td><td>31</td><td><span class="used full">5 / 5</span></td><td>2.8h</td><td><span class="pill sign">今日已满</span></td></tr>
+        <tr><td><b>陈立</b></td><td>省肿瘤医院 · 病理科</td><td>胸部 / 细胞学</td><td><span class="pill done">三项齐全</span></td><td>12</td><td><span class="used">2 / 5</span></td><td>5.6h</td><td><span class="pill live">可接诊</span></td></tr>
+        <tr><td><b>周涛</b></td><td>市二院 · 病理科</td><td>呼吸 / 感染</td><td><span class="pill wait">授权将到期</span></td><td>6</td><td><span class="used">0 / 5</span></td><td>7.1h</td><td><span class="pill sign">暂停接单</span></td></tr>
+        <tr><td><b>赵敏</b></td><td>省人民医院 · 病理科</td><td>妇科 / 宫颈</td><td><span class="pill done">三项齐全</span></td><td>19</td><td><span class="used">1 / 5</span></td><td>3.4h</td><td><span class="pill live">可接诊</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================
+     视图：会诊申请（医院管理员发起）
+============================================================ -->
+<section class="view" id="v-apply">
+  <div class="page-head">
+    <h1>会诊申请</h1>
+    <div class="desc">由基层医院管理员发起 · 一院一名管理员</div>
+    <div class="spacer"></div>
+    <span class="mini-note">当前身份：云溪县人民医院 · 医院管理员 王建国</span>
+  </div>
+
+  <div class="apply-grid">
+    <div class="card panel">
+      <h4><span class="no">1</span>选择病例与切片 <span class="mini-note" style="font-weight:400">申请前须完成切片上传与转码</span></h4>
+      <div class="case-pick" id="casePick">
+        <button class="cp on" data-path="P2026-1175" data-sub="甲状腺">
+          <span class="av">李</span>
+          <div><b>李** · 男 43</b><span>P2026-1175 · 甲状腺左叶结节 · 2 张切片</span></div>
+          <span class="cp-tag">加急</span>
+        </button>
+        <button class="cp" data-path="P2026-1168" data-sub="乳腺">
+          <span class="av">陈</span>
+          <div><b>陈** · 女 38</b><span>P2026-1168 · 右乳肿块 · 4 张切片</span></div>
+          <span class="cp-tag gray">常规</span>
+        </button>
+        <button class="cp" data-path="P2026-1140" data-sub="妇科 / 宫颈">
+          <span class="av">赵</span>
+          <div><b>赵** · 女 47</b><span>P2026-1140 · 子宫内膜样组织 · 1 张切片</span></div>
+          <span class="cp-tag gray">常规</span>
+        </button>
+      </div>
+
+      <div style="margin-top:12px">
+        <p class="lbl">本次送诊切片（默认全选，可按片号取消）</p>
+        <table class="slides-tbl">
+          <thead><tr><th style="width:34px">选择</th><th>片号</th><th>染色</th><th>扫描倍率</th><th>质控</th></tr></thead>
+          <tbody>
+            <tr><td><span class="cbx on"></span></td><td><b>01</b></td><td><span class="pill he">HE</span></td><td>40×</td><td><span class="pill done">优</span></td></tr>
+            <tr><td><span class="cbx on"></span></td><td><b>02</b></td><td><span class="pill he">HE</span></td><td>40×</td><td><span class="pill done">良</span></td></tr>
+            <tr><td><span class="cbx on"></span></td><td><b>03</b></td><td><span class="pill ihc">IHC</span></td><td>20×</td><td><span class="pill done">优</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="set-note">切片不随申请下载到本地，专家在平台内流式阅片；原始文件与转码结果均留存在院内。</p>
+    </div>
+
+    <div class="card panel">
+      <h4><span class="no">2</span>会诊设置</h4>
+      <div class="f2">
+        <div>
+          <p class="lbl">会诊类型</p>
+          <div class="seg" id="applyType">
+            <button class="on">常规</button><button>加急</button><button>冰冻</button>
+          </div>
+        </div>
+        <div>
+          <p class="lbl">亚专科（第一约束）</p>
+          <select class="inp2" id="applySub">
+            <option>甲状腺</option><option>乳腺</option><option>消化道</option><option>妇科 / 宫颈</option><option>胸部</option><option>淋巴造血</option>
+          </select>
+        </div>
+      </div>
+      <p class="set-note" id="subNote">按所选亚专科匹配专家；如需跨科目，须由处置专员改派并记录原因。</p>
+
+      <div style="margin-top:12px">
+        <p class="lbl">分配模式</p>
+        <div class="seg" id="applyMode">
+          <button class="on" data-mode="auto">自动分配</button><button data-mode="manual">指定专家</button>
+        </div>
+      </div>
+
+      <div id="autoBox" style="margin-top:10px">
+        <div class="rule-box">
+          <div class="rb-row"><span>匹配顺序</span><b>亚专科 → 在线 → 当日已接量</b></div>
+          <div class="rb-row"><span>派单对象</span><b>平台处置专员（人工确认后发出）</b></div>
+          <div class="rb-row"><span>响应时限</span><b>常规 2 小时 / 加急 15 分钟 / 冰冻 30 分钟</b></div>
+        </div>
+        <p class="set-note">自动模式先给尚未满额、同亚专科且在线的专家，派单结果与理由全程留痕。</p>
+      </div>
+
+      <div id="manualBox" class="hide" style="margin-top:10px">
+        <p class="lbl">指定专家（今日已接 / 上限）</p>
+        <div class="exp-pick" id="applyExperts">
+          <button class="ep on" data-sub="甲状腺" data-used="3" data-max="5"><span class="av">张</span><div><b>张明远</b><span>甲状腺 · 今日 3 / 5</span></div><span class="ck">✓</span></button>
+          <button class="ep full" data-sub="甲状腺" data-used="5" data-max="5"><span class="av">李</span><div><b>李慧</b><span>甲状腺 · 今日 5 / 5 · 已满</span></div><span class="ck">✕</span></button>
+          <button class="ep" data-sub="妇科 / 宫颈" data-used="1" data-max="5"><span class="av">赵</span><div><b>赵敏</b><span>妇科 / 宫颈 · 今日 1 / 5</span></div><span class="ck">✓</span></button>
+        </div>
+        <p class="set-note" id="fullNote">已达日接诊上限的专家不可指定，平台会在提交时拒绝并提示。</p>
+      </div>
+
+      <div class="upload-foot" style="margin-top:14px">
+        <span class="mini-note">提交后生成会诊单，专家端与处置专员端同时可见。</span>
+        <button class="btn">保存草稿</button>
+        <button class="btn pri" id="submitApply">提交会诊申请</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     视图：处置专员派单台
+============================================================ -->
+<section class="view" id="v-dispatch">
+  <div class="page-head">
+    <h1>派单台</h1>
+    <div class="desc">待分配 2 例 · 今日已派 7 例 · 超时预警 1 例</div>
+    <div class="spacer"></div>
+    <span class="mini-note">当前身份：平台处置专员 何蕾</span>
+  </div>
+
+  <div class="dispatch-grid">
+    <div class="card panel">
+      <h4>待分配队列 <span class="mini-note" style="font-weight:400">按紧急度与等待时长排序</span></h4>
+      <div class="dq" id="dqList">
+        <div class="dq-item on">
+          <div class="dq-hd"><b>P2026-1175 · 甲状腺左叶结节</b><span class="pill wait">加急 · 剩 5 小时</span></div>
+          <div class="dq-meta">青川县人民医院 · 李** 男 43 · 2 张切片 · 管理员 周敏 发起</div>
+          <div class="dq-ft"><span>申请 09:12 · 已等待 48 分钟</span><button class="btn sm">查看</button></div>
+        </div>
+        <div class="dq-item">
+          <div class="dq-hd"><b>P2026-1140 · 子宫内膜样组织</b><span class="pill">常规 · 剩 3 天</span></div>
+          <div class="dq-meta">宁河县人民医院 · 赵** 女 47 · 1 张切片 · 管理员 孙倩 发起</div>
+          <div class="dq-ft"><span>申请 昨日 17:30 · 已等待 16 小时</span><button class="btn sm">查看</button></div>
+        </div>
+      </div>
+      <p class="set-note">冻结/冰冻会诊不进队列，直接进入绿色通道并电话通知值班专家。</p>
+    </div>
+
+    <div class="card panel">
+      <h4>分配 <span class="mini-note" style="font-weight:400">P2026-1175 · 亚专科：甲状腺</span></h4>
+
+      <div class="f2">
+        <div>
+          <p class="lbl">派单方式</p>
+          <div class="seg" id="dispMode">
+            <button class="on" data-mode="auto">自动匹配</button><button data-mode="manual">手动派单</button>
+          </div>
+        </div>
+        <div>
+          <p class="lbl">亚专科</p>
+          <select class="inp2"><option>甲状腺</option><option>乳腺</option><option>消化道</option><option>妇科 / 宫颈</option></select>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <p class="lbl">候选专家 <span class="mini-note">按匹配度排序，满额自动置灰</span></p>
+        <table class="slides-tbl">
+          <thead><tr><th>专家</th><th>亚专科</th><th>状态</th><th>今日已接</th><th>响应中位</th><th style="text-align:right">操作</th></tr></thead>
+          <tbody>
+            <tr><td><b>张明远</b><span class="mini-note"> · 市一院</span></td><td>甲状腺</td><td><span class="pill live">在线</span></td><td><span class="used">3 / 5</span></td><td>2.1h</td><td style="text-align:right"><button class="btn sm pri" data-assign="张明远">派给他</button></td></tr>
+            <tr><td><b>李慧</b><span class="mini-note"> · 市一院</span></td><td>甲状腺</td><td><span class="pill live">在线</span></td><td><span class="used full">5 / 5</span></td><td>1.8h</td><td style="text-align:right"><span class="mini-note">已满，不可派</span></td></tr>
+            <tr><td><b>陈立</b><span class="mini-note"> · 省肿瘤</span></td><td>胸部 / 甲状腺</td><td><span class="pill live">在线</span></td><td><span class="used">2 / 5</span></td><td>3.4h</td><td style="text-align:right"><button class="btn sm" data-assign="陈立">派给他</button></td></tr>
+            <tr><td><b>周涛</b><span class="mini-note"> · 市二院</span></td><td>呼吸 / 甲状腺</td><td><span class="pill wait">离线</span></td><td><span class="used">0 / 5</span></td><td>7.1h</td><td style="text-align:right"><span class="mini-note">离线，不可派</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:12px">
+        <p class="lbl">改派说明（跨亚专科必填）</p>
+        <input class="inp2" placeholder="例：李慧已满额，张明远当日接诊 3 例，经与申请医院沟通改派">
+      </div>
+
+      <div class="upload-foot" style="margin-top:14px">
+        <span class="mini-note">派单后专家 30 分钟未接单，自动升级提醒并回到队列。</span>
+        <button class="btn">退回申请</button>
+        <button class="btn pri" id="autoAssign">自动匹配并派单</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     视图：管理中心
+============================================================ -->
+<section class="view" id="v-admin">
+  <div class="page-head">
+    <h1>管理中心</h1>
+    <div class="desc">按项切换查看：会诊规则、机构账号、专家亚专科、审计与 AI 用量</div>
+    <div class="spacer"></div>
+    <div class="adm-pick">
+      <span>管理项</span>
+      <div class="wrap">
+        <select id="adminPick" aria-label="管理项">
+          <option value="rules">会诊规则</option>
+          <option value="org">机构与账号</option>
+          <option value="experts">专家与亚专科</option>
+          <option value="audit">审计与留痕</option>
+          <option value="ai">AI 能力与用量</option>
+        </select>
+      </div>
+    </div>
+    <span class="mini-note">当前身份：平台管理员</span>
+  </div>
+
+  <div class="stats">
+    <div class="card stat"><span class="lab">接入医院</span><span class="num a">12<small>家</small></span></div>
+    <div class="card stat"><span class="lab">在册专家</span><span class="num b">46<small>人</small></span></div>
+    <div class="card stat"><span class="lab">待审资质</span><span class="num c">3<small>人</small></span></div>
+    <div class="card stat"><span class="lab">今日会诊</span><span class="num d">9<small>例</small></span></div>
+  </div>
+
+  <div class="admin-grid">
+    <div class="card panel on" data-mod="rules">
+      <h4>会诊规则 <span class="mini-note" style="font-weight:400">改这条规则会影响所有新申请</span></h4>
+      <div class="road-row"><span class="rl">每位专家每日接诊上限</span><div class="seg" id="capSeg"><button class="on">5 例</button><button>3 例</button></div></div>
+      <div class="road-row"><span class="rl">自动分配权重</span><span class="rv">亚专科 60% · 在线 25% · 当日已接量 15%</span></div>
+      <div class="road-row"><span class="rl">满额处理</span><span class="rv">自动退出可分配池；指定满额专家时拒绝提交</span></div>
+      <div class="road-row"><span class="rl">接单超时升级</span><span class="rv">30 分钟未接单 → 通知处置专员 → 回队列</span></div>
+      <div class="road-row"><span class="rl">跨亚专科改派</span><span class="rv">仅处置专员可操作，须填写原因并留痕</span></div>
+      <p class="set-note">上限 3 例还是 5 例尚待院方确认，两档都保留在配置项里。</p>
+    </div>
+
+    <div class="card panel" data-mod="org">
+      <h4>机构与账号 <span class="mini-note" style="font-weight:400">一院一名管理员，账号绑定执业信息</span></h4>
+      <table class="slides-tbl">
+        <thead><tr><th>医院</th><th>管理员</th><th>在办会诊</th><th>状态</th><th style="text-align:right">操作</th></tr></thead>
+        <tbody>
+          <tr><td><b>云溪县人民医院</b></td><td>王建国</td><td>3</td><td><span class="pill live">已启用</span></td><td style="text-align:right"><button class="btn sm ghost">配置</button></td></tr>
+          <tr><td><b>青川县人民医院</b></td><td>周敏</td><td>2</td><td><span class="pill live">已启用</span></td><td style="text-align:right"><button class="btn sm ghost">配置</button></td></tr>
+          <tr><td><b>宁河县人民医院</b></td><td>孙倩</td><td>1</td><td><span class="pill live">已启用</span></td><td style="text-align:right"><button class="btn sm ghost">配置</button></td></tr>
+          <tr><td><b>临江县中医院</b></td><td class="muted">未指定</td><td>0</td><td><span class="pill wait">待开通</span></td><td style="text-align:right"><button class="btn sm">指定管理员</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card panel" data-mod="experts">
+      <h4>专家与亚专科 <span class="mini-note" style="font-weight:400">登记亚专科后才进入分配池</span></h4>
+      <table class="slides-tbl">
+        <thead><tr><th>专家</th><th>亚专科</th><th>今日</th><th>资质</th><th style="text-align:right">操作</th></tr></thead>
+        <tbody>
+          <tr><td><b>张明远</b></td><td>甲状腺 / 消化道</td><td><span class="used">3 / 5</span></td><td><span class="pill done">齐全</span></td><td style="text-align:right"><button class="btn sm ghost">调上限</button></td></tr>
+          <tr><td><b>李慧</b></td><td>甲状腺 / 冰冻</td><td><span class="used full">5 / 5</span></td><td><span class="pill done">齐全</span></td><td style="text-align:right"><button class="btn sm ghost">调上限</button></td></tr>
+          <tr><td><b>陈立</b></td><td>胸部 / 细胞学</td><td><span class="used">2 / 5</span></td><td><span class="pill done">齐全</span></td><td style="text-align:right"><button class="btn sm ghost">调上限</button></td></tr>
+          <tr><td><b>周涛</b></td><td>呼吸 / 感染</td><td><span class="used">0 / 5</span></td><td><span class="pill wait">将到期</span></td><td style="text-align:right"><button class="btn sm ghost">调上限</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card panel" data-mod="audit">
+      <h4>审计与留痕 <span class="mini-note" style="font-weight:400">谁发起、怎么派、改派原因，都能倒查</span></h4>
+      <div class="audit-list">
+        <div class="ad"><span class="t">10:04</span><div><b>P2026-1175 派给张明远</b><span>处置专员 何蕾 · 自动匹配 · 甲状腺 · 当日 3/5</span></div></div>
+        <div class="ad"><span class="t">09:12</span><div><b>P2026-1175 提交申请</b><span>青川县人民医院管理员 周敏 · 加急 · 2 张切片</span></div></div>
+        <div class="ad"><span class="t">昨日 17:40</span><div><b>P2026-1140 改派</b><span>何蕾 · 跨亚专科（妇科→消化道）· 原因：本院无对应专家</span></div></div>
+        <div class="ad"><span class="t">昨日 17:30</span><div><b>P2026-1140 提交申请</b><span>宁河县人民医院管理员 孙倩 · 常规 · 1 张切片</span></div></div>
+      </div>
+      <div class="upload-foot" style="margin-top:12px"><span class="mini-note">日志保留 3 年，支持按医院、专家、病理号导出。</span><button class="btn">导出审计日志</button></div>
+    </div>
+
+    <div class="card panel" data-mod="ai" style="grid-column:1/-1">
+      <h4>AI 能力与用量 <span class="mini-note" style="font-weight:400">润色、草稿、质控、检索共用一个模型网关；超时或超额自动降级</span></h4>
+      <div class="f2" style="gap:14px;align-items:start">
+        <div>
+          <table class="slides-tbl">
+            <thead><tr><th>能力</th><th>状态</th><th>今日调用</th><th>评测门槛</th></tr></thead>
+            <tbody>
+              <tr><td><b>AI 润色</b></td><td><span class="pill live">开启</span></td><td>62 次 · 采纳 76%</td><td>错改率 ≤ 5%</td></tr>
+              <tr><td><b>报告草稿</b></td><td><span class="pill live">开启</span></td><td>28 次</td><td>要点召回 ≥ 90%</td></tr>
+              <tr><td><b>质控提示</b></td><td><span class="pill live">开启</span></td><td>35 次 · 命中 11</td><td>误报 ≤ 10%</td></tr>
+              <tr><td><b>术语与既往检索</b></td><td><span class="pill live">开启</span></td><td>19 次</td><td>Top3 命中 ≥ 85%</td></tr>
+              <tr><td><b>切片辅助描述</b></td><td><span class="pill wait">二期</span></td><td>—</td><td>暂不开放</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <div class="rule-box">
+            <div class="rb-row"><span>今日总额度</span><b>144 / 500 次（29%）</b></div>
+            <div class="rb-row"><span>平均响应</span><b>1.4 秒 · P95 2.9 秒</b></div>
+            <div class="rb-row"><span>降级策略</span><b>超 3 秒或额度 80% → 规则模板</b></div>
+            <div class="rb-row"><span>脱敏范围</span><b>姓名 / 住院号 / 病理号 出域前替换</b></div>
+            <div class="rb-row"><span>评测集</span><b>30 例脱敏病例 · 每周复测</b></div>
+          </div>
+          <p class="set-note">任一能力评测不达标时单独关闭，不影响阅片、会诊与签发主流程；所有调用记入审计日志。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     视图：新建病例 / 上传切片
+============================================================ -->
+<section class="view" id="v-upload">
+  <div class="page-head">
+    <h1>新建病例 · 上传切片</h1>
+    <div class="desc">先建病例填患者信息，再为该病例上传一个或多个切片</div>
+    <div class="spacer"></div>
+    <span class="mini-note">当前身份：用户（云溪县人民医院）</span>
+  </div>
+
+  <div class="up-grid">
+    <div class="card panel">
+      <h4><span class="no">1</span>患者与送检信息</h4>
+      <div class="f2">
+        <div><p class="lbl">患者姓名</p><input class="inp2" value="王**"></div>
+        <div><p class="lbl">性别 / 年龄</p><input class="inp2" value="女 / 52"></div>
+        <div><p class="lbl">门诊 / 住院号</p><input class="inp2" value="MZ202611-0231"></div>
+        <div><p class="lbl">病理号</p><input class="inp2" value="P2026-1182"></div>
+        <div><p class="lbl">送检医院</p><input class="inp2" value="云溪县人民医院"></div>
+        <div><p class="lbl">送检科室</p><input class="inp2" value="消化内科"></div>
+        <div><p class="lbl">取材部位</p><input class="inp2" value="胃窦黏膜（活检 3 块）"></div>
+        <div><p class="lbl">送检医生</p><input class="inp2" value="刘伟"></div>
+      </div>
+      <div style="margin-top:10px"><p class="lbl">临床诊断 / 病史</p><textarea class="ta short">上腹隐痛 3 月，胃镜示胃窦黏膜充血水肿，HP 待查。</textarea></div>
+      <div style="margin-top:10px"><p class="lbl">切片类型（可多选）</p>
+        <div class="type-tags">
+          <button class="t on">HE 染色</button><button class="t">免疫组化 IHC</button><button class="t">特殊染色</button><button class="t">冰冻切片</button>
+        </div>
+      </div>
+      <div class="upload-foot"><span class="mini-note">患者信息在切片上传前完成绑定，一个病例可绑定多个切片。</span><button class="btn">保存草稿</button><button class="btn pri">创建病例</button></div>
+    </div>
+
+    <div class="card panel">
+      <h4><span class="no">2</span>上传扫描切片</h4>
+      <div class="drop">
+        <div class="big">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5"></path><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"></path></svg>
+        </div>
+        <b>拖入切片文件，或点击选择</b>
+        <span>支持 .svs / .ndpi / .mrxs / DICOM WSI，单文件建议 ≤ 4 GB</span>
+        <em>上传后平台自动生成金字塔缩略图，Pad 端以流式方式加载，不下载原文件</em>
+      </div>
+
+      <div class="queue">
+        <div class="q-row">
+          <div class="fname"><b>P2026-1182_01_HE.svs</b><span>HE 染色 · 2.1 GB · 已生成缩略图</span></div>
+          <div class="bar"><i style="width:100%"></i></div><div class="pct">100%</div>
+        </div>
+        <div class="q-row">
+          <div class="fname"><b>P2026-1182_02_HE.svs</b><span>HE 染色 · 1.8 GB · 转换中</span></div>
+          <div class="bar"><i style="width:72%"></i></div><div class="pct">72%</div>
+        </div>
+        <div class="q-row">
+          <div class="fname"><b>P2026-1182_03_IHC.svs</b><span>免疫组化 · 1.4 GB · 排队中</span></div>
+          <div class="bar"><i style="width:8%"></i></div><div class="pct">8%</div>
+        </div>
+      </div>
+
+      <div class="upload-foot">
+        <span class="mini-note">切片绑定该病例后自动进入「待会诊」队列，可指定会诊专家或发起会议。</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card panel" style="margin-top:14px">
+    <h4><span class="no">3</span>转交本院管理员发起会诊</h4>
+    <div style="display:flex;gap:22px;flex-wrap:wrap">
+      <div style="flex:1;min-width:320px">
+        <p class="lbl">建议亚专科与意向专家（管理员发起时确认）</p>
+        <div class="expert-pick" id="expertPick">
+          <button class="e on"><span class="av">张</span>张明远 · 消化病理<span class="ck">✓</span></button>
+          <button class="e"><span class="av">李</span>李慧 · 消化病理<span class="ck">✓</span></button>
+          <button class="e"><span class="av">陈</span>陈立 · 肿瘤病理<span class="ck">✓</span></button>
+          <button class="e"><span class="av">周</span>周敏 · 消化病理<span class="ck">✓</span></button>
+        </div>
+        <p class="set-note">基层医院的会诊申请统一由本院管理员在「会诊申请」页发起；用户建病例、传切片后，这里生成一条待办交给管理员。</p>
+      </div>
+      <div style="min-width:250px">
+        <p class="lbl">建议会诊方式</p>
+        <div class="seg" id="modeSeg">
+          <button class="on" data-mode="now">即时会诊</button>
+          <button data-mode="plan">预约时间</button>
+        </div>
+        <div id="planField" class="hide" style="margin-top:10px">
+          <p class="lbl">预约时间</p>
+          <input class="inp2" type="datetime-local" value="2026-12-03T15:00">
+        </div>
+        <p class="set-note" id="modeNote">提交后立即通知受邀专家入会。</p>
+      </div>
+    </div>
+    <div class="upload-foot">
+      <span class="mini-note">管理员在「会诊申请」页选亚专科、定模式；会诊中一人操作、其余专家视图跟随。</span>
+      <button class="btn">保存草稿</button>
+      <button class="btn pri" id="submitConsult">交管理员发起</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     视图：病例详情
+============================================================ -->
+<section class="view" id="v-case">
+  <div class="card case-head">
+    <div class="av">王</div>
+    <div class="t">
+      <div><b>王**</b><span>女 · 52 岁 · 门诊号 MZ202611-0231 · 病理号 P2026-1182</span></div>
+      <div class="tags"><span class="tag">云溪县人民医院</span><span class="tag">消化内科</span><span class="tag">胃窦黏膜活检</span><span class="pill live">会诊中</span></div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn" data-go="report">诊断报告</button>
+    <button class="btn pri" data-go="consult">进入会诊室</button>
+  </div>
+
+  <div class="case-grid">
+    <div>
+      <div class="card panel" style="margin-bottom:14px">
+        <h4>患者与送检信息</h4>
+        <div class="kv" style="grid-template-columns:76px 1fr 76px 1fr">
+          <div class="k">姓名</div><div class="v">王**</div>
+          <div class="k">性别 / 年龄</div><div class="v">女 / 52 岁</div>
+          <div class="k">门诊号</div><div class="v">MZ202611-0231</div>
+          <div class="k">病理号</div><div class="v">P2026-1182</div>
+          <div class="k">送检医院</div><div class="v">云溪县人民医院</div>
+          <div class="k">送检科室</div><div class="v">消化内科</div>
+          <div class="k">取材部位</div><div class="v">胃窦黏膜（活检 3 块）</div>
+          <div class="k">送检医生</div><div class="v">刘伟</div>
+          <div class="k">临床诊断</div><div class="v" style="grid-column:span 3">上腹隐痛 3 月，胃镜示胃窦黏膜充血水肿，HP 待查</div>
+        </div>
+      </div>
+
+      <div class="card panel">
+        <h4>切片列表 <span class="mini-note" style="font-weight:400;margin-left:4px">共 3 张 · 同一病例可包含不同类型切片</span></h4>
+        <table class="slides-tbl">
+          <thead><tr><th style="width:38%">切片</th><th>类型</th><th>扫描倍数</th><th>大小</th><th>状态</th><th style="text-align:right">操作</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="nm"><div class="sw"><canvas class="tissue" data-seed="21"></canvas></div><b>P2026-1182_01</b></div></td>
+              <td><span class="pill he">HE</span></td><td>40×</td><td>2.1 GB</td><td><span class="pill live">会诊中</span></td>
+              <td style="text-align:right"><button class="btn sm ghost" data-go="consult">阅片</button></td>
+            </tr>
+            <tr>
+              <td><div class="nm"><div class="sw"><canvas class="tissue" data-seed="22"></canvas></div><b>P2026-1182_02</b></div></td>
+              <td><span class="pill he">HE</span></td><td>40×</td><td>1.8 GB</td><td><span class="pill wait">待会诊</span></td>
+              <td style="text-align:right"><button class="btn sm ghost" data-go="consult">阅片</button></td>
+            </tr>
+            <tr>
+              <td><div class="nm"><div class="sw"><canvas class="tissue" data-seed="23"></canvas></div><b>P2026-1182_03</b></div></td>
+              <td><span class="pill ihc">IHC</span></td><td>20×</td><td>1.4 GB</td><td><span class="pill wait">待会诊</span></td>
+              <td style="text-align:right"><button class="btn sm ghost" data-go="consult">阅片</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="card aside-card">
+        <h4>会诊进度</h4>
+        <div class="timeline">
+          <div class="tl on"><b>已上传切片</b><span>12-01 09:20 · 基层上传端</span><p>3 张切片，含 HE 2 张、IHC 1 张</p></div>
+          <div class="tl on"><b>发起会诊</b><span>12-01 09:26 · 张明远</span><p>邀请 3 位专家，预约 12-02 09:30</p></div>
+          <div class="tl on"><b>会诊进行中</b><span>今日 09:31 开始</span><p>3 人在线，当前主控：张明远</p></div>
+          <div class="tl"><b>出具报告</b><span>待完成</span></div>
+        </div>
+      </div>
+      <div class="card aside-card">
+        <h4>报告状态</h4>
+        <div class="kv" style="grid-template-columns:62px 1fr">
+          <div class="k">进度</div><div class="v">专家意见 3 / 3 已提交</div>
+          <div class="k">汇总</div><div class="v">待主持人汇总签发</div>
+          <div class="k">模板</div><div class="v">胃黏膜活检会诊报告</div>
+        </div>
+        <button class="btn pri" style="width:100%;margin-top:11px" data-go="report">去写报告</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     视图：会诊室
+============================================================ -->
+<section class="view" id="v-consult">
+  <div class="room">
+    <div class="room-left">
+      <div class="h">本病例切片 3</div>
+      <div class="mini-slide on"><canvas class="tissue" data-seed="21"></canvas><div class="cap"><b>01 · HE</b><span>40×</span></div></div>
+      <div class="mini-slide"><canvas class="tissue" data-seed="22"></canvas><div class="cap"><b>02 · HE</b><span>40×</span></div></div>
+      <div class="mini-slide"><canvas class="tissue" data-seed="23"></canvas><div class="cap"><b>03 · IHC</b><span>20×</span></div></div>
+      <div class="h" style="margin-top:4px">标注 4</div>
+      <div class="mini-note" style="color:#8798a9;line-height:1.9;font-size:10.5px">
+        ● 1 腺体结构紊乱<br>
+        ● 2 细胞核增大<br>
+        ● 3 可疑浸润灶<br>
+        ● 4 淋巴浆细胞浸润
+      </div>
+    </div>
+
+    <div class="room-center">
+      <div class="room-top">
+        <div class="case" style="white-space:nowrap"><b>P2026-1182</b> · 王** 女 52 · 胃窦黏膜</div>
+        <div class="sep"></div>
+        <div class="ctrl-badge" style="white-space:nowrap"><span class="d"></span><span>主控</span></div>
+        <div class="spacer"></div>
+        <div class="tm" style="white-space:nowrap">常规 · 00:12:48</div>
+      </div>
+
+      <div class="viewer" id="viewer">
+        <canvas id="mainCanvas"></canvas>
+        <div class="v-tools">
+          <button title="放大" data-view="in">＋</button>
+          <button title="缩小" data-view="out">－</button>
+          <button title="适应窗口" data-view="fit">⤢</button>
+          <div class="div"></div>
+          <button class="on" title="浏览（拖拽平移）" data-tool="browse">✥</button>
+          <button title="标注（框选 ROI）" data-tool="mark">✎</button>
+          <button title="测量（拖拽画线）" data-tool="measure">↔</button>
+          <button title="截图（存入报告附件）" data-tool="shot">▣</button>
+        </div>
+        <div class="v-tip"><span class="d"></span><span>其他 2 位专家视图与您同步</span></div>
+        <div class="zoom-lv" id="zoomLv">20×</div>
+        <div class="zoom-presets" id="zoomPresets">
+          <button data-lv="80">80×</button>
+          <button data-lv="40">40×</button>
+          <button class="on" data-lv="20">20×</button>
+          <button data-lv="10">10×</button>
+          <button data-lv="4">4×</button>
+          <button data-lv="1">1×</button>
+        </div>
+        <div class="nav-map">
+          <canvas id="navCanvas"></canvas>
+          <div class="lab"><span>定位图</span><span>WHOLE SLIDE</span></div>
+        </div>
+      </div>
+
+      <div class="room-bar">
+        <button class="rbtn on" title="麦克风">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg>
+        </button>
+        <button class="rbtn" title="摄像头">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6.5" width="12.5" height="11" rx="2.4"></rect><path d="M15.5 10.5l5-3v9l-5-3z"></path></svg>
+        </button>
+        <button class="rbtn" title="共享切片">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16.5v3.5"></path></svg>
+        </button>
+        <div class="sep" style="width:1px;height:18px;background:#2a3441"></div>
+        <span class="txt">同一时间仅 1 人可操作，其余人跟随</span>
+        <div class="spacer"></div>
+        <button class="ask" id="ctrlBtn">申请控制权</button>
+        <button class="rbtn danger" title="退出会诊">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3.5v8"></path><path d="M7.6 6.2a7 7 0 1 0 8.8 0"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="room-right">
+      <div class="sec">
+        <h5><span>病例资料</span><span>P2026-1182</span></h5>
+        <div class="kv-dark">
+          <span>送检医院</span><div>云溪县人民医院</div>
+          <span>取材部位</span><div>胃窦黏膜（活检 3 块）</div>
+          <span>临床诊断</span><div>上腹隐痛 3 月，HP 待查</div>
+          <span>申请专家</span><div>李慧 · 12-01 09:26</div>
+          <span>会诊类型</span><div>常规 · 3 位专家 · 时限 3 个工作日</div>
+          <span>切片</span><div>HE 2 张、IHC 1 张 · 共 5.3 GB</div>
+        </div>
+      </div>
+      <div class="sec">
+        <h5><span>参会专家 3 / 4</span><span>邀请</span></h5>
+        <div class="persons">
+          <div class="person"><div class="av">张</div><div class="nm">张明远<span>主持人 · 主任医师</span></div><div class="st ctrl">主控</div></div>
+          <div class="person"><div class="av g">李</div><div class="nm">李慧<span>副主任医师</span></div><div class="st">跟随</div></div>
+          <div class="person"><div class="av p">陈</div><div class="nm">陈立<span>主治医师</span></div><div class="st mute">静音</div></div>
+          <div class="person"><div class="av" style="background:#3a4653">+</div><div class="nm" style="color:#7f8fa1">待接受邀请<span>周敏 · 未入会</span></div></div>
+        </div>
+      </div>
+
+      <div class="sec" style="flex:1;min-height:0;display:flex;flex-direction:column">
+        <h5><span>专家初步意见</span><span>3 条</span></h5>
+        <div class="opinions">
+          <div class="op"><div class="top"><b>李慧</b><span>10:02</span></div><p>胃窦黏膜慢性炎，固有层较多淋巴浆细胞浸润，建议加做 HP 染色确认。</p></div>
+          <div class="op unread"><div class="top"><b>陈立</b><span>10:05</span></div><p>局部腺体排列稍乱，需除外不典型增生，建议结合 IHC 观察。</p></div>
+          <div class="op"><div class="top"><b>张明远</b><span>10:08</span></div><p>整体符合慢性非萎缩性胃炎表现，未见明确肿瘤性病变。</p></div>
+        </div>
+        <div style="margin-top:9px" class="chat-line"><b>张明远：</b>我把 3 号可疑区域放大一下，大家一起看。</div>
+        <div class="chat-line" style="margin-top:5px"><b>李慧：</b>看到了，这一块腺体结构确实比较拥挤。</div>
+      </div>
+
+      <div class="sec">
+        <h5><span>AI 辅助</span><span>试用</span></h5>
+        <div class="op"><div class="top"><b>可疑区域</b><span>1 处</span></div><p>3 号区域腺体拥挤、核浆比增高，建议重点观察并结合 IHC。</p></div>
+        <div class="chat-line" style="margin-top:7px"><b>相似病例：</b>P2025-0931 · 胃窦低级别上皮内瘤变（相似度 87%）</div>
+      </div>
+
+      <div class="report-cta">
+        <b>会诊结论</b>
+        <span>3 位专家意见已汇总，可由主持人整理为报告草稿。</span>
+        <button data-go="report">生成报告草稿</button>
+      </div>
+    </div>
+  </div>
+  <div class="room-foot"><span>原型演示 · 患者与切片均为示例数据</span><span>按住画面拖拽移动 · 滚轮或双指缩放</span></div>
+</section>
+
+<!-- ============================================================
+     视图：诊断报告
+============================================================ -->
+<section class="view" id="v-report">
+  <div class="page-head">
+    <h1>会诊诊断报告</h1>
+    <div class="desc">P2026-1182 · 王** 女 52 岁 · 胃窦黏膜活检</div>
+    <div class="spacer"></div>
+    <span class="pill wait">草稿 · 待签发</span>
+  </div>
+
+  <div class="rep-grid">
+    <div class="card rep-doc">
+      <div class="rh"><b>远程病理会诊报告</b><span class="mini-note">模板：胃黏膜活检会诊报告</span><span class="pill sign">草稿</span></div>
+      <div class="body">
+        <div class="patient-strip">
+          <div>患者<b>王** · 女 · 52 岁</b></div>
+          <div>病理号<b>P2026-1182</b></div>
+          <div>送检医院<b>云溪县人民医院</b></div>
+          <div>取材部位<b>胃窦黏膜</b></div>
+        </div>
+
+        <div class="rfield">
+          <div class="top"><label>镜下所见</label><span class="req">必填</span><span class="spacer"></span><span class="mini-note">按住麦克风口述，自动转写</span></div>
+          <textarea class="ta" id="findings">胃窦黏膜慢性炎，固有层可见较多淋巴浆细胞浸润，腺体排列尚规则，未见明确异型增生及肿瘤性病变。HP 染色：阳性。</textarea>
+          <div class="voice">
+            <button class="mic" id="micBtn" title="语音输入">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"></path></svg>
+            </button>
+            <div class="wave"><i style="--h:8px"></i><i style="--h:14px"></i><i style="--h:18px"></i><i style="--h:10px"></i><i style="--h:16px"></i><i style="--h:6px"></i><i style="--h:12px"></i><i style="--h:17px"></i><i style="--h:9px"></i><i style="--h:13px"></i><i style="--h:7px"></i><i style="--h:15px"></i><i style="--h:11px"></i><i style="--h:8px"></i></div>
+            <span class="st" id="micSt">点击麦克风开始语音输入</span>
+            <button class="polish" id="polishBtn">AI 润色</button>
+          </div>
+        </div>
+
+        <div class="rfield">
+          <div class="top"><label>病理诊断</label><span class="req">必填</span></div>
+          <textarea class="ta" id="diagnosisTa">（胃窦黏膜）慢性非萎缩性胃炎，伴 HP 感染；未见明确肿瘤性病变，建议临床规范抗 HP 治疗并随访。</textarea>
+        </div>
+
+        <div class="f2" style="gap:12px">
+          <div class="rfield">
+            <div class="top"><label>免疫组化 / 特殊染色</label></div>
+            <textarea class="ta short">HP 染色（+）；CK 未见异常表达。</textarea>
+          </div>
+          <div class="rfield">
+            <div class="top"><label>建议</label></div>
+            <textarea class="ta short">结合临床，抗 HP 治疗后复查胃镜；如症状持续，建议再次活检。</textarea>
+          </div>
+        </div>
+
+        <div class="rfield" style="margin-bottom:0">
+          <div class="top"><label>会诊专家</label><span class="mini-note">3 位专家意见已并入草稿</span></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <span class="tag">张明远 · 主任医师 · 主持</span>
+            <span class="tag">李慧 · 副主任医师</span>
+            <span class="tag">陈立 · 主治医师</span>
+          </div>
+        </div>
+      </div>
+      <div class="rep-foot">
+        <span class="mini-note">签发后报告将回传至送检医院，并归档至该病例。</span>
+        <button class="btn">预览 PDF</button>
+        <button class="btn">保存草稿</button>
+        <button class="btn pri">签发报告</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="card sign-card" style="border-color:#CFE0FF">
+        <h4>AI 助手 <span class="mini-note" style="font-weight:400">输出只作建议，医生确认后写入</span></h4>
+        <div class="ai-row">
+          <button class="btn sm pri" id="aiDraftBtn">生成报告草稿</button>
+          <button class="btn sm" id="aiQcBtn">质控检查</button>
+        </div>
+
+        <div class="q-item"><span class="tagw">缺失</span><p>3 位会诊专家仅 1 位签名，会诊专家栏不完整</p><button>定位</button></div>
+        <div class="q-item"><span class="tagw amber">不一致</span><p>「镜下所见」写 HP 阳性，「病理诊断」未提 HP 感染</p><button>比对</button></div>
+        <div class="q-item"><span class="tagw amber">术语</span><p>建议「腺体排列尚规则」改为「腺体排列规则，未见异型增生」</p><button>采纳</button></div>
+        <div class="q-item"><span class="tagw blue">提示</span><p>本病例与 P2025-0921 高度相似，可参考其诊断表述</p><button>查看</button></div>
+
+        <p class="lbl" style="margin-top:12px">术语与既往报告检索</p>
+        <div class="ai-search"><input class="inp2" id="aiQuery" placeholder="HP 阳性 慢性胃炎 诊断模板"><button class="btn sm" id="aiSearchBtn">检索</button></div>
+        <div class="ai-hits" id="aiHits">
+          <div class="hit"><b>P2025-0921 · 胃窦活检 · 相似度 0.86</b><span>慢性非萎缩性胃炎，HP(+)，建议规范抗 HP 治疗并随访</span></div>
+          <div class="hit"><b>院内模板 · 胃炎（HP 阳性）</b><span>模板库 · 本月被引用 12 次 · 来源可见</span></div>
+        </div>
+        <div class="mini-note" style="margin-top:8px">姓名、住院号、病理号出域前已脱敏；超时自动降级为规则模板。</div>
+      </div>
+
+      <div class="card sign-card">
+        <h4>切片对照 <span class="mini-note" style="font-weight:400">P2026-1182_01</span></h4>
+        <div class="ref-slide">
+          <canvas class="tissue" data-seed="21"></canvas>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <div class="ref-slide" style="flex:1"><canvas class="tissue" data-seed="22" style="height:64px"></canvas></div>
+          <div class="ref-slide" style="flex:1"><canvas class="tissue" data-seed="23" style="height:64px"></canvas></div>
+        </div>
+        <div class="mini-note" style="margin-top:7px;display:flex;justify-content:space-between"><span>HE · 40× · 当前视野 20×</span><span>3 张切片</span></div>
+        <div class="mini-note" style="margin-top:4px">点击缩略切换对照切片，截图可直接插入报告附件。</div>
+      </div>
+
+      <div class="card sign-card">
+        <h4>常用术语</h4>
+        <div class="terms" id="termList">
+          <button>慢性非萎缩性胃炎</button>
+          <button>淋巴浆细胞浸润</button>
+          <button>腺体排列紊乱</button>
+          <button>未见明确肿瘤性病变</button>
+          <button>建议临床随访</button>
+        </div>
+        <div class="mini-note" style="margin-top:9px">点击插入到「镜下所见」末尾，可再手动调整。</div>
+      </div>
+
+      <div class="card sign-card">
+        <h4>引用专家意见</h4>
+        <div class="ref"><div class="hd">李慧 · 10:02</div><p>胃窦黏膜慢性炎，固有层较多淋巴浆细胞浸润，建议加做 HP 染色确认。</p><button class="use">引用到镜下所见</button></div>
+        <div class="ref"><div class="hd">陈立 · 10:05</div><p>局部腺体排列稍乱，需除外不典型增生，建议结合 IHC 观察。</p><button class="use">引用到镜下所见</button></div>
+        <div class="ref" style="margin-bottom:0"><div class="hd">张明远 · 10:08</div><p>整体符合慢性非萎缩性胃炎表现，未见明确肿瘤性病变。</p><button class="use">引用到病理诊断</button></div>
+      </div>
+
+      <div class="card sign-card">
+        <h4>签发信息</h4>
+        <div class="sign-row"><span class="av">张</span><span>签发医生</span><span class="sp"></span><b style="font-weight:500">张明远</b></div>
+        <div class="sign-row"><span class="av" style="background:#f2f5f9;color:#6b7788">初</span><span>初诊医师</span><span class="sp"></span><span>李慧 · 12-02 15:40</span></div>
+        <div class="sign-row"><span class="av" style="background:#f2f5f9;color:#6b7788">复</span><span>复审医师</span><span class="sp"></span><span>张明远 · 12-03 09:10</span></div>
+        <div class="sign-row"><span class="av" style="background:#f2f5f9;color:#6b7788">双</span><span>双签状态</span><span class="sp"></span><span style="color:#0f8a6b">已双签</span></div>
+        <div class="sign-row"><span class="av" style="background:#f2f5f9;color:#6b7788">签</span><span>电子签名</span><span class="sp"></span><span style="color:#0f8a6b">已绑定</span></div>
+        <div class="sign-row"><span class="av" style="background:#f2f5f9;color:#6b7788">时</span><span>签发时间</span><span class="sp"></span><span>签发时自动生成</span></div>
+        <div class="sign-row" style="border-top:1px dashed var(--line);margin-top:6px;padding-top:9px"><span>报告编号</span><span class="sp"></span><span style="color:var(--muted)">HC-2026-0219</span></div>
+      </div>
+
+      <div class="card sign-card" style="margin-bottom:0">
+        <h4>语音转写说明</h4>
+        <div class="mini-note" style="line-height:1.8">口述内容实时转为文字，专业词表已加载（病理术语）；转写结果需医生确认后才能写入报告。一期同时提供 AI 润色，仅整理语句与术语，不改医学结论。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ========== 简易路由 ========== */
+const VIEWS = ['login','workbench','upload','case','consult','apply','dispatch','admin','report','specimen','qc','archive','logs','experts'];
+const TITLES={workbench:'工作台',case:'病例',consult:'会诊',apply:'会诊申请',dispatch:'派单台',admin:'管理中心',report:'报告',upload:'上传切片',specimen:'标本',qc:'质控',archive:'借还片',logs:'接口日志',experts:'专家库',login:'登录'};
+function paintTissues(){
+  document.querySelectorAll('canvas.tissue').forEach(cv=>{
+    const box=cv.parentElement;const dpr=Math.min(2,window.devicePixelRatio||1);
+    const w=box.clientWidth||240,h=box.clientHeight||180;
+    if(!w||!h) return;
+    cv.width=Math.max(1,Math.round(w*dpr));cv.height=Math.max(1,Math.round(h*dpr));
+    const x=cv.getContext('2d');const src=tex(+cv.dataset.seed||11);
+    const sc=Math.max(cv.width/src.width,cv.height/src.height);
+    const sw=src.width*sc,sh=src.height*sc;
+    x.drawImage(src,(cv.width-sw)/2,(cv.height-sh)/2,sw,sh);
+  });
+}
+function go(name){
+  if(!VIEWS.includes(name)) name = 'workbench';
+  VIEWS.forEach(v=>{
+    document.getElementById('v-'+v).classList.toggle('on', v===name);
+  });
+  const logged = name!=='login';
+  document.getElementById('shell').classList.toggle('login',!logged);
+  document.getElementById('topbar').style.display = logged?'flex':'none';
+  document.getElementById('tabbar').style.display = logged?'':'none';
+  document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('active', b.dataset.go===name));
+  document.querySelectorAll('#navList .nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.nav===name));
+  const crumb=document.getElementById('crumb');
+  if(crumb) crumb.textContent=TITLES[name]||'';
+  if(location.hash.slice(1)!==name) history.replaceState(null,'','#'+name);
+  if(name==='consult') requestAnimationFrame(()=>{paintTissues();fitView();drawNav();});
+  requestAnimationFrame(paintTissues);
+}
+document.querySelectorAll('[data-go]').forEach(el=>{
+  el.addEventListener('click',e=>{e.preventDefault();go(el.dataset.go);});
+});
+document.querySelectorAll('#navList .nav-btn').forEach(b=>{
+  b.addEventListener('click',()=>go(b.dataset.nav));
+});
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+
+/* ========== 管理中心：按管理项下拉切换，单项单独呈现 ========== */
+const adminPick=document.getElementById('adminPick');
+function paintAdmin(){
+  if(!adminPick) return;
+  const m=adminPick.value;
+  document.querySelectorAll('#v-admin .card.panel').forEach(c=>c.classList.toggle('on',c.dataset.mod===m));
+}
+if(adminPick){
+  const mp=new URLSearchParams(location.search);
+  if(mp.get('mod')) adminPick.value=mp.get('mod');
+  adminPick.addEventListener('change',paintAdmin);
+  paintAdmin();
+}
+
+/* ========== 伪随机 + 组织纹理（仅用于原型示意） ========== */
+function rng(seed){let s=seed>>>0;return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+function tissue(seed,w,h){
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d');const r=rng(seed);
+  // 基底：嗜酸性淡粉
+  const g=x.createLinearGradient(0,0,w,h);
+  g.addColorStop(0,'#f7e7ea');g.addColorStop(.5,'#f2d8de');g.addColorStop(1,'#f8eaec');
+  x.fillStyle=g;x.fillRect(0,0,w,h);
+  // 组织块状区域
+  for(let i=0;i<26;i++){
+    const cx=r()*w,cy=r()*h,rad=60+r()*220;
+    const rg=x.createRadialGradient(cx,cy,0,cx,cy,rad);
+    const dark=r()>.5;
+    rg.addColorStop(0, dark?'rgba(214,168,182,.55)':'rgba(252,238,240,.85)');
+    rg.addColorStop(1,'rgba(255,255,255,0)');
+    x.fillStyle=rg;x.beginPath();x.ellipse(cx,cy,rad,rad*(.55+r()*.5),r()*3.14,0,6.3);x.fill();
+  }
+  // 腺体样环形结构
+  for(let i=0;i<120;i++){
+    const cx=r()*w,cy=r()*h,rad=6+r()*26;
+    x.beginPath();x.lineWidth=1.2+r()*1.6;
+    x.strokeStyle='rgba(150,86,120,'+(.12+r()*.18)+')';
+    x.ellipse(cx,cy,rad*1.4,rad,.3+r()*2.5,0,6.3);x.stroke();
+  }
+  // 细胞核点
+  for(let i=0;i<3600;i++){
+    const cx=r()*w,cy=r()*h,rr=.7+r()*2.4;
+    x.beginPath();
+    x.fillStyle=r()>.85?'rgba(96,52,140,.55)':'rgba(122,74,158,'+(.18+r()*.42)+')';
+    x.ellipse(cx,cy,rr*1.25,rr,r()*3.14,0,6.3);x.fill();
+  }
+  // 间质纤维条索
+  for(let i=0;i<40;i++){
+    const x1=r()*w,y1=r()*h,x2=x1+(r()-.5)*260,y2=y1+(r()-.5)*260;
+    x.beginPath();x.moveTo(x1,y1);x.quadraticCurveTo((x1+x2)/2+(r()-.5)*70,(y1+y2)/2+(r()-.5)*70,x2,y2);
+    x.strokeStyle='rgba(226,190,201,'+(.25+r()*.3)+')';x.lineWidth=2+r()*6;x.stroke();
+  }
+  // 轻微噪点
+  const im=x.getImageData(0,0,w,h),d=im.data;
+  for(let i=0;i<d.length;i+=4){const n=(r()*16)-8;d[i]+=n;d[i+1]+=n;d[i+2]+=n;}
+  x.putImageData(im,0,0);
+  return c;
+}
+const texCache={};
+function tex(seed){ if(!texCache[seed]) texCache[seed]=tissue(seed,1400,1050); return texCache[seed]; }
+
+/* 缩略图铺满 */
+document.querySelectorAll('canvas.tissue').forEach(cv=>{
+  const seed=+cv.dataset.seed||11;
+  const box=cv.parentElement;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const w=box.clientWidth||240,h=box.clientHeight||180;
+  cv.width=Math.max(1,Math.round(w*dpr));cv.height=Math.max(1,Math.round(h*dpr));
+  const x=cv.getContext('2d');const src=tex(seed);
+  // 居中裁切铺满
+  const sc=Math.max(cv.width/src.width, cv.height/src.height);
+  const sw=src.width*sc, sh=src.height*sc;
+  x.drawImage(src,(cv.width-sw)/2,(cv.height-sh)/2,sw,sh);
+});
+
+/* ========== 会诊室切片视图 ========== */
+const mainCv=document.getElementById('mainCanvas');
+let view={x:0,y:0,scale:1,fitted:false};
+let fitScale=1;
+function fitView(){
+  const stage=document.getElementById('viewer');
+  if(!stage) return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const w=stage.clientWidth,h=stage.clientHeight;
+  mainCv.width=Math.max(1,Math.round(w*dpr));mainCv.height=Math.max(1,Math.round(h*dpr));
+  const src=tex(21);
+  const s=Math.max(mainCv.width/src.width, mainCv.height/src.height)*1.02;
+  view.scale=s;fitScale=s;
+  view.x=(mainCv.width-src.width*s)/2;
+  view.y=(mainCv.height-src.height*s)/2;
+  renderViewer();
+}
+function renderViewer(){
+  if(!mainCv.width) return;
+  const x=mainCv.getContext('2d');
+  x.setTransform(1,0,0,1,0,0);
+  x.fillStyle='#070a0e';x.fillRect(0,0,mainCv.width,mainCv.height);
+  x.save();
+  x.translate(view.x,view.y);x.scale(view.scale,view.scale);
+  x.drawImage(tex(21),0,0);
+  // 标注示意（仅在放大后可见的若干标记）
+  x.strokeStyle='rgba(255,86,86,.9)';x.lineWidth=2/view.scale;
+  x.beginPath();x.ellipse(760,470,86,64,.3,0,6.3);x.stroke();
+  x.strokeStyle='rgba(255,196,84,.95)';
+  x.beginPath();x.moveTo(520,300);x.lineTo(640,360);x.stroke();
+  x.fillStyle='rgba(214,168,182,.9)';
+  x.restore();
+  const lv=document.getElementById('zoomLv');
+  if(lv){
+    const rel=view.scale/fitScale;
+    const lab = rel>=2.2?'80×':rel>=1.5?'40×':rel>=.9?'20×':rel>=.55?'10×':rel>=.35?'4×':'1×';
+    lv.textContent=lab;
+    document.querySelectorAll('#zoomPresets button').forEach(b=>b.classList.toggle('on',b.dataset.lv+'×'===lab));
+  }
+}
+let drag=null;
+mainCv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};mainCv.setPointerCapture(e.pointerId);});
+mainCv.addEventListener('pointermove',e=>{
+  if(!drag) return;
+  const k=mainCv.width/mainCv.clientWidth;
+  view.x=drag.vx+(e.clientX-drag.x)*k;
+  view.y=drag.vy+(e.clientY-drag.y)*k;
+  renderViewer();
+});
+mainCv.addEventListener('pointerup',()=>{drag=null;});
+mainCv.addEventListener('wheel',e=>{
+  e.preventDefault();
+  zoomAt(e.offsetX*mainCv.width/mainCv.clientWidth, e.offsetY*mainCv.height/mainCv.clientHeight, e.deltaY<0?1.16:0.86);
+},{passive:false});
+function zoomAt(px,py,f){
+  const ns=Math.max(0.25,Math.min(6,view.scale*f));
+  const k=ns/view.scale;
+  view.x=px-(px-view.x)*k;view.y=py-(py-view.y)*k;view.scale=ns;
+  renderViewer();drawNav();
+}
+document.querySelectorAll('[data-view]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    const act=b.dataset.view;
+    const cx=mainCv.width/2,cy=mainCv.height/2;
+    if(act==='in') zoomAt(cx,cy,1.25);
+    else if(act==='out') zoomAt(cx,cy,0.8);
+    else fitView();
+    drawNav();
+  });
+});
+
+/* 定位图 */
+const navCv=document.getElementById('navCanvas');
+function drawNav(){
+  if(!navCv) return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const W=130,H=98;
+  navCv.width=Math.round(W*dpr);navCv.height=Math.round(H*dpr);
+  const x=navCv.getContext('2d');const src=tex(21);
+  x.drawImage(src,0,0,navCv.width,navCv.height);
+  const sx=navCv.width/src.width, sy=navCv.height/src.height;
+  const vw=mainCv.width/view.scale, vh=mainCv.height/view.scale;
+  const rx=(-view.x/view.scale)*sx, ry=(-view.y/view.scale)*sy;
+  x.strokeStyle='#2f81f7';x.lineWidth=2;
+  x.strokeRect(rx,ry,Math.min(vw*sx,navCv.width-rx),Math.min(vh*sy,navCv.height-ry));
+}
+
+/* 主控权切换 */
+const ctrlBtn=document.getElementById('ctrlBtn');
+let mine=true;
+ctrlBtn.addEventListener('click',()=>{
+  mine=!mine;
+  ctrlBtn.textContent = mine?'移交控制权':'申请控制权';
+  const badge=document.querySelector('.ctrl-badge span:last-child');
+  badge.textContent = mine?'您持有主控权':'李慧持有主控权';
+  const tip=document.querySelector('.v-tip span:last-child');
+  tip.textContent = mine?'其他 2 位专家视图与您同步':'已申请控制权，等待李慧移交';
+  toast(mine?'已获得切片主控权':'已释放主控权，请求已发送给李慧');
+});
+
+/* 麦克风状态 */
+const micBtn=document.getElementById('micBtn');
+const micSt=document.getElementById('micSt');
+let rec=false;
+micBtn.addEventListener('click',()=>{
+  rec=!rec;
+  micBtn.classList.toggle('rec',rec);
+  micSt.textContent = rec?'正在听写… 再次点击结束':'点击麦克风开始语音输入';
+  document.querySelectorAll('.wave i').forEach(i=>i.style.animationPlayState=rec?'running':'paused');
+  if(!rec) toast('已把 2 句话写入「镜下所见」');
+});
+
+/* AI 润色（示例交互） */
+const polishBtn=document.getElementById('polishBtn');
+if(polishBtn){
+  polishBtn.addEventListener('click',()=>{
+    polishBtn.textContent='润色中…';
+    setTimeout(()=>{
+      polishBtn.textContent='AI 润色';
+      toast('已润色：语句与术语已整理，需医生确认后写入');
+    },900);
+  });
+}
+
+/* 引用按钮 */document.querySelectorAll('.use').forEach(b=>b.addEventListener('click',()=>{
+  const src=b.parentElement.querySelector('p').textContent;
+  const ta=b.textContent.includes('病理诊断')?document.querySelectorAll('.ta')[1]:document.getElementById('findings');
+  ta.value=(ta.value?ta.value+'\n':'')+src;
+  toast('已引用该专家意见');
+}));
+
+/* ========== 工作台分类与筛选 ========== */
+let wbState='all';
+function applyWb(){
+  const kw=(document.getElementById('wbSearch').value||'').trim().toLowerCase();
+  document.querySelectorAll('.slide-card').forEach(card=>{
+    const ok=(wbState==='all'||card.dataset.state===wbState) &&
+             (!kw||(card.dataset.kw||'').toLowerCase().includes(kw));
+    card.classList.toggle('hide',!ok);
+  });
+}
+document.querySelectorAll('#wbChips .chip').forEach(c=>c.addEventListener('click',()=>{
+  document.querySelectorAll('#wbChips .chip').forEach(x=>x.classList.remove('on'));
+  c.classList.add('on');wbState=c.dataset.filter;applyWb();
+}));
+document.getElementById('wbSearch').addEventListener('input',applyWb);
+
+/* ========== 消息通知 ========== */
+const bellBtn=document.getElementById('bellBtn'),noticePanel=document.getElementById('noticePanel');
+bellBtn.addEventListener('click',e=>{e.stopPropagation();noticePanel.classList.toggle('on');});
+document.addEventListener('click',e=>{
+  if(noticePanel.contains(e.target)||e.target===bellBtn) return;
+  noticePanel.classList.remove('on');
+});
+function syncBell(){
+  const unread=document.querySelectorAll('#noticePanel .n-item:not(.read)').length;
+  document.getElementById('bellDot').style.display=unread?'block':'none';
+}
+document.getElementById('readAll').addEventListener('click',e=>{
+  e.stopPropagation();
+  document.querySelectorAll('#noticePanel .n-item').forEach(i=>i.classList.add('read'));
+  syncBell();toast('全部消息已标为已读');
+});
+document.querySelectorAll('#noticePanel .n-item').forEach(i=>i.addEventListener('click',()=>{
+  i.classList.add('read');syncBell();
+}));
+
+/* ========== 倍率档位 ========== */
+function zoomToLevel(lv){
+  const mult={1:.25,4:.4,10:.62,20:1,40:1.6,80:2.6}[lv]||1;
+  const target=fitScale*mult;
+  const k=target/view.scale;
+  const cx=mainCv.width/2,cy=mainCv.height/2;
+  view.x=cx-(cx-view.x)*k;view.y=cy-(cy-view.y)*k;view.scale=target;
+  renderViewer();drawNav();
+  toast('已切换到 '+lv+'× 视野（全员视图同步）');
+}
+document.querySelectorAll('#zoomPresets button').forEach(b=>{
+  b.addEventListener('click',()=>zoomToLevel(+b.dataset.lv));
+});
+
+/* ========== 阅片工具 ========== */
+const toolTips={
+  browse:'浏览模式：拖拽平移、滚轮或双指缩放',
+  mark:'标注模式：框选区域生成 ROI，可附到报告',
+  measure:'测量模式：拖拽画线，显示实际尺寸（示意）',
+  shot:'已截图并加入报告附件（示意）'
+};
+document.querySelectorAll('.v-tools [data-tool]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.v-tools [data-tool]').forEach(x=>x.classList.remove('on'));
+  if(b.dataset.tool!=='shot') b.classList.add('on');
+  toast(toolTips[b.dataset.tool]);
+}));
+
+/* ========== 会诊设置（上传页） ========== */
+document.querySelectorAll('#expertPick .e').forEach(b=>b.addEventListener('click',()=>{
+  b.classList.toggle('on');
+  if(!document.querySelector('#expertPick .e.on')){b.classList.add('on');toast('至少保留 1 位会诊专家');}
+}));
+document.querySelectorAll('#modeSeg button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  const plan=b.dataset.mode==='plan';
+  document.getElementById('planField').classList.toggle('hide',!plan);
+  document.getElementById('modeNote').textContent=plan
+    ?'预约成功后按时间通知专家；可提前 10 分钟提醒。'
+    :'提交后立即通知受邀专家入会。';
+}));
+document.getElementById('submitConsult').addEventListener('click',()=>{
+  const n=document.querySelectorAll('#expertPick .e.on').length;
+  const plan=document.querySelector('#modeSeg button[data-mode="plan"]').classList.contains('on');
+  toast(plan?('已创建预约会诊，'+n+' 位专家待确认'):('已提交会诊，'+n+' 位专家待确认'));
+});
+
+/* ========== 报告页 AI 助手 ========== */
+const aiDraftBtn=document.getElementById('aiDraftBtn');
+if(aiDraftBtn){
+  aiDraftBtn.addEventListener('click',()=>{
+    aiDraftBtn.textContent='生成中…';
+    setTimeout(()=>{
+      const ta=document.getElementById('diagnosisTa');
+      if(ta) ta.value='（胃窦黏膜）慢性非萎缩性胃炎，HP 染色阳性；固有层淋巴浆细胞浸润，腺体排列规则，未见明确肿瘤性病变。建议规范抗 HP 治疗后复查胃镜。';
+      aiDraftBtn.textContent='生成报告草稿';
+      toast('草稿已生成：来源为镜下所见 + 3 位专家意见，需医生确认');
+    },900);
+  });
+}
+const aiQcBtn=document.getElementById('aiQcBtn');
+if(aiQcBtn) aiQcBtn.addEventListener('click',()=>toast('质控 4 条：1 条必填缺失，2 条表述不一致，1 条术语建议'));
+document.querySelectorAll('.q-item button').forEach(b=>b.addEventListener('click',()=>{
+  toast(b.textContent==='采纳'?'已采纳该建议并替换术语':'已定位到对应字段（示意）');
+}));
+const aiSearchBtn=document.getElementById('aiSearchBtn');
+if(aiSearchBtn) aiSearchBtn.addEventListener('click',()=>toast('检索完成：2 条参考，均标注来源与相似度'));
+
+/* ========== 报告常用术语 ========== */
+document.querySelectorAll('#termList button').forEach(b=>b.addEventListener('click',()=>{
+  const ta=document.getElementById('findings');
+  ta.value=(ta.value?ta.value.replace(/。\s*$/,'')+'，':'')+b.textContent+'。';
+  toast('已插入术语：'+b.textContent);
+}));
+
+/* ========== 会诊申请（医院管理员） ========== */
+(function(){
+  const pick=document.getElementById('casePick');
+  if(!pick) return;
+  pick.querySelectorAll('.cp').forEach(b=>b.addEventListener('click',()=>{
+    pick.querySelectorAll('.cp').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    const sel=document.getElementById('applySub');
+    [...sel.options].forEach(o=>{if(o.text===b.dataset.sub) sel.value=o.text;});
+    if(typeof filterExperts==='function') filterExperts();
+  }));
+  document.querySelectorAll('#applyType button').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('#applyType button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    toast(b.textContent==='冰冻'?'冰冻会诊：绿色通道，30 分钟内给出初步意见':'已切换为'+b.textContent+'会诊');
+  }));
+  document.querySelectorAll('#applyMode button').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('#applyMode button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    const manual=b.dataset.mode==='manual';
+    document.getElementById('manualBox').classList.toggle('hide',!manual);
+    document.getElementById('autoBox').classList.toggle('hide',manual);
+  }));
+  document.querySelectorAll('#applyExperts .ep').forEach(b=>b.addEventListener('click',()=>{
+    if(b.classList.contains('full')){toast('该专家今日已满 5 例，平台拒绝指定');return;}
+    document.querySelectorAll('#applyExperts .ep').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+  }));
+  const sub=document.getElementById('applySub');
+  function filterExperts(){
+    const v=sub.value;
+    let shown=0;
+    document.querySelectorAll('#applyExperts .ep').forEach(b=>{
+      const ok=b.dataset.sub===v;
+      b.classList.toggle('hide',!ok);
+      if(ok) shown++;
+    });
+    const note=document.getElementById('fullNote');
+    if(note) note.textContent = shown
+      ? '仅显示「'+v+'」在库专家；已达日接诊上限的不可指定，平台会在提交时拒绝并提示。'
+      : '「'+v+'」暂无在库专家，提交后将转入自动分配，由处置专员协调派单。';
+    const on=document.querySelector('#applyExperts .ep.on');
+    if(on && on.classList.contains('hide')) on.classList.remove('on');
+  }
+  sub.addEventListener('change',()=>{
+    document.getElementById('subNote').textContent = sub.value==='甲状腺'
+      ? '已匹配甲状腺亚专科专家；跨科目须由处置专员改派并记录原因。'
+      : '当前选择「'+sub.value+'」：无同亚专科专家时提示改派，不直接跨科目分派。';
+    filterExperts();
+  });
+  filterExperts();
+  document.getElementById('submitApply').addEventListener('click',()=>{
+    const manual=document.querySelector('#applyMode button[data-mode="manual"]').classList.contains('on');
+    const exp=document.querySelector('#applyExperts .ep.on');
+    const type=document.querySelector('#applyType button.on').textContent;
+    toast(manual?('已提交：'+type+'会诊 · 指定'+(exp?exp.querySelector('b').textContent:'—')+'，已通知专家')
+                :('已提交：'+type+'会诊 · 平台按亚专科与当日负荷分配'));
+  });
+})();
+
+/* ========== 派单台（处置专员） ========== */
+(function(){
+  document.querySelectorAll('#dispMode button').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('#dispMode button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    toast(b.dataset.mode==='auto'?'自动匹配：按亚专科、在线、当日负荷排序':'手动派单：由专员按诉求与擅长选择');
+  }));
+  document.querySelectorAll('[data-assign]').forEach(b=>b.addEventListener('click',()=>{
+    toast('已派给 '+b.dataset.assign+'，30 分钟内未接单将升级提醒');
+  }));
+  const auto=document.getElementById('autoAssign');
+  if(auto) auto.addEventListener('click',()=>toast('自动匹配：张明远（甲状腺 · 当日 3/5），派单理由已留痕'));
+})();
+
+/* ========== 管理中心：日接诊上限 ========== */
+document.querySelectorAll('#capSeg button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#capSeg button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  toast('每位专家每日上限已设为 '+b.textContent+'，对新申请立即生效');
+}));
+
+/* 提示条 */
+let tId=null;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('on');
+  clearTimeout(tId);tId=setTimeout(()=>t.classList.remove('on'),2000);
+}
+
+/* 尺寸变化重绘 */
+let rz=null;
+window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{
+  document.querySelectorAll('canvas.tissue').forEach(cv=>{
+    const box=cv.parentElement;const dpr=Math.min(2,window.devicePixelRatio||1);
+    const w=box.clientWidth||240,h=box.clientHeight||180;
+    cv.width=Math.max(1,Math.round(w*dpr));cv.height=Math.max(1,Math.round(h*dpr));
+    const x=cv.getContext('2d');const src=tex(+cv.dataset.seed||11);
+    const sc=Math.max(cv.width/src.width,cv.height/src.height);
+    const sw=src.width*sc,sh=src.height*sc;
+    x.drawImage(src,(cv.width-sw)/2,(cv.height-sh)/2,sw,sh);
+  });
+  if(document.getElementById('v-consult').classList.contains('on')){fitView();drawNav();}
+},160);});
+
+/* 初始化 */
+go(location.hash.slice(1)||'workbench');
+setTimeout(()=>{ if(document.getElementById('v-consult').classList.contains('on')){fitView();drawNav();} },300);
+</script>
+</body>
+</html>
+
+
+

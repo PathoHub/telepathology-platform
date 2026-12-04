@@ -1,0 +1,32 @@
+# ===== 依赖与构建产物（体积大，不入版本库）=====
+**/node_modules/
+**/target/
+**/dist/
+**/.pnpm-store/
+*.jar
+*.war
+*.class
+
+# ===== 运行时日志 =====
+*.log
+logs/
+/tmp/
+nohup.out
+
+# ===== IDE / 编辑器 =====
+.idea/
+.vscode/
+*.iml
+*.swp
+*~
+.DS_Store
+
+# ===== 本地私有配置（含密码，禁止入库）=====
+**/.env.local
+**/.env.*.local
+**/application-local.yml
+**/application-local.yaml
+
+# ===== Git 自身 =====
+.git/
+*.bak
