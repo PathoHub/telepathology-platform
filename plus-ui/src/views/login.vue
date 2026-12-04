@@ -2,12 +2,12 @@
   <div class="login">
     <div class="login-shell">
       <section class="login-brand">
-        <span class="brand-pill">Plus UI Workspace</span>
-        <h1 class="brand-title">企业级后台管理系统</h1>
+        <span class="brand-pill">Telepathology Platform</span>
+        <h1 class="brand-title">远程病理会诊平台</h1>
         <p class="brand-desc">
-          真正面向企业级的应用框架 组件化 模块化 轻耦合 高扩展 针对企业痛点 业界一流技术栈
+          跨机构病理会诊协同平台 覆盖申请、取材、切片、会诊、报告全流程
           <br />
-          重写 RuoYi-Vue 所有功能 集成 Sa-Token、Mybatis-Plus、WarmFlow、SpringDoc、Hutool、OSS 定期同步。
+          数字切片在线阅片、多人实时协同、结构化诊断报告与质控归档一体化。
         </p>
         <div class="brand-highlights">
           <span v-for="item in highlights" :key="item" class="highlight-chip">{{ item }}</span>
@@ -23,7 +23,7 @@
       <el-form ref="loginRef" :model="loginForm" :rules="loginRules" class="login-form">
         <div class="title-box">
           <div>
-            <p class="eyebrow">Workspace Sign In</p>
+            <p class="eyebrow">Telepathology Sign In</p>
             <h3 class="title">{{ title }}</h3>
             <p class="subtitle">使用当前账号体系登录到业务工作台。</p>
           </div>
@@ -122,14 +122,14 @@ import { LoginData } from '@/api/types';
 import { HttpStatus } from '@/enums/RespEnum';
 import { useUserStore } from '@/store/modules/user';
 
-const title = import.meta.env.VITE_APP_TITLE;
+const title = '远程病理会诊平台';
 const currentYear = new Date().getFullYear();
 const quickStats = [
-  { label: '细粒度权限管理', value: '动态权限控制' },
-  { label: '主流技术栈', value: '全栈技术集成' },
-  { label: 'UI样式', value: '卡片式' }
+  { label: '会诊流程', value: '全流程协同' },
+  { label: '阅片方式', value: '数字切片' },
+  { label: '报告体系', value: '结构化报告' }
 ];
-const highlights = ['技术栈全面升级', '动态菜单', '多主题布局', '深浅色主题'];
+const highlights = ['申请派单', '在线阅片', '实时协同', '质控归档'];
 const userStore = useUserStore();
 const router = useRouter();
 const { t } = useI18n();

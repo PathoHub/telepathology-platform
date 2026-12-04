@@ -62,6 +62,7 @@ def main():
         f"-Dspring.datasource.dynamic.datasource.master.url={jdbc}",
         f"-Dspring.data.redis.port={redis_port}",
         "-Dserver.port=8080",
+        "-Dcaptcha.enable=false",
         "-jar",
         str(JAR),
     ]
