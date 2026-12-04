@@ -6,7 +6,7 @@ import defaultSettings from '@/settings';
 import { useDynamicTitle } from '@/utils/dynamicTitle';
 
 export const useSettingsStore = defineStore('setting', () => {
-  const storageSetting = useStorage<LayoutSetting>('layout-setting', {
+  const storageSetting = useStorage<LayoutSetting>('layout-setting-v2', {
     tagsView: defaultSettings.tagsView,
     tagsViewPersist: defaultSettings.tagsViewPersist,
     tagsIcon: defaultSettings.tagsIcon,
