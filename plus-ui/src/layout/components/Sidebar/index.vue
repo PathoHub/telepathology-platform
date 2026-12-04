@@ -6,7 +6,7 @@
         <el-menu
           :default-active="activeMenu"
           :collapse="isCollapse"
-          :unique-opened="true"
+          :unique-opened="false"
           :collapse-transition="false"
           :popper-offset="12"
           mode="vertical"
