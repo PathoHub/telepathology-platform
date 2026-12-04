@@ -111,7 +111,9 @@ const setLayout = () => {
   flex-direction: column;
   gap: 3px;
   padding: 12px 12px 0;
-  background: transparent;
+  /* 固定头部必须是实底：否则页面滚动时内容会从透明的 header 缝隙里透出来，
+     看起来像是「滑到了顶栏上面」。用与页面一致的浅色底盖住即可。 */
+  background: var(--el-bg-color, #ffffff);
 }
 
 .fixed-header {
