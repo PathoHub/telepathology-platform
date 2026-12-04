@@ -598,14 +598,33 @@ body{font-size:14px}
 .tp-scope.view{
   display:block;
   width:100%;
-  max-width:1480px;
+  /* 覆盖原型里 .view 写死的 1240/1180 限宽，所有视图统一流式自适应 */
+  max-width:none;
   margin:0 auto;
   padding:20px 24px 32px;
 }
-/* 大屏下卡片不要太窄：每行约 4 列 */
+/* 自适应：卡片最小 258px，宽屏自动多列、笔记本自动少列 */
 .tp-scope.view .grid{grid-template-columns:repeat(auto-fill,minmax(258px,1fr))}
-/* 右侧信息栏略宽 */
+/* 右侧信息栏固定 300px，主区随屏幕伸缩 */
 .tp-scope.view .wb-grid{grid-template-columns:minmax(0,1fr) 300px}
 @media (max-width:1180px){
   .tp-scope.view .wb-grid{grid-template-columns:1fr}
 }
+/* 超宽屏（≥2000px）适当放大卡片与留白，避免卡片过密、文字偏小 */
+@media (min-width:2000px){
+  .tp-scope.view{padding:28px 40px 40px}
+  .tp-scope.view .grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+}
+
+/* ===== 其余页面的固定列数栅格统一改为自适应 =====
+   原型里这些栅格写死了列数（stats/patient-strip 固定 4、exp-grid 固定 3、
+   apply/dispatch/up/f2/quick 固定 2），窄屏挤、宽屏空。用 auto-fit+minmax
+   让它们按可用宽度自动增减列数，一套规则覆盖所有页面。 */
+.tp-scope.view .stats{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.tp-scope.view .patient-strip{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.tp-scope.view .exp-grid{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.tp-scope.view .apply-grid,
+.tp-scope.view .dispatch-grid,
+.tp-scope.view .up-grid,
+.tp-scope.view .f2,
+.tp-scope.view .quick{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
