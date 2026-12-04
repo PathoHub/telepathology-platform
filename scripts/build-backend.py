@@ -50,10 +50,15 @@ def main():
     env = os.environ.copy()
     env["JAVA_HOME"] = jhome
 
-    mvnw = "mvnw.cmd" if os.name == "nt" else "./mvnw"
-    cmd = [mvnw, "-pl", "ruoyi-admin", "-am", "package", "-DskipTests"]
-    print("[RUN] " + " ".join(cmd))
-    rc = subprocess.run(cmd, cwd=str(BACKEND), env=env).returncode
+    if os.name == "nt":
+        # Windows 下 .cmd 批处理必须经 cmd.exe 解析，且后端路径可能含空格，
+        # 因此用带引号的完整路径 + shell=True，否则 CreateProcess 报 WinError 2。
+        mvnw = str(BACKEND / "mvnw.cmd")
+        cmd = f'"{mvnw}" -pl ruoyi-admin -am package -DskipTests'
+    else:
+        cmd = ["./mvnw", "-pl", "ruoyi-admin", "-am", "package", "-DskipTests"]
+    print("[RUN] " + (cmd if isinstance(cmd, str) else " ".join(cmd)))
+    rc = subprocess.run(cmd, cwd=str(BACKEND), env=env, shell=(os.name == "nt")).returncode
     if rc != 0:
         print(f"[ERROR] 编译失败（exit {rc}）")
         return rc
